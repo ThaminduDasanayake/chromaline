@@ -1,8 +1,15 @@
 "use client";
 
-import React, { createContext, useContext, useEffect, useState, useSyncExternalStore } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useState, useSyncExternalStore } from "react";
+import {
+  parseTheme,
+  THEME_COOKIE_KEY,
+  THEME_COOKIE_MAX_AGE,
+  THEME_STORAGE_KEY,
+  type Theme,
+} from "@/lib/theme";
 
-export type Theme = "light" | "dark";
+export type { Theme };
 
 interface ThemeContextType {
   theme: Theme;
@@ -13,22 +20,17 @@ interface ThemeContextType {
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
-const STORAGE_KEY = "chromaline-theme";
 const THEME_CHANGE_EVENT = "chromaline-theme-change";
 
 function getThemeSnapshot(): Theme {
   if (typeof window === "undefined") return "light";
   try {
-    const stored = localStorage.getItem(STORAGE_KEY) as Theme | null;
-    if (stored === "dark" || stored === "light") return stored;
+    const stored = parseTheme(localStorage.getItem(THEME_STORAGE_KEY));
+    if (stored) return stored;
     return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
   } catch {
     return "light";
   }
-}
-
-function getServerSnapshot(): Theme {
-  return "light";
 }
 
 function subscribe(callback: () => void) {
@@ -58,18 +60,28 @@ function applyTheme(theme: Theme) {
     root.classList.add("light");
     root.style.colorScheme = "light";
   }
+  document.cookie = `${THEME_COOKIE_KEY}=${theme}; path=/; max-age=${THEME_COOKIE_MAX_AGE}; samesite=lax`;
 }
 
-export function ThemeProvider({ children }: { children: React.ReactNode }) {
+export function ThemeProvider({
+  children,
+  initialTheme = "light",
+}: {
+  children: React.ReactNode;
+  initialTheme?: Theme;
+}) {
+  const getServerSnapshot = useCallback(() => initialTheme, [initialTheme]);
   const theme = useSyncExternalStore(subscribe, getThemeSnapshot, getServerSnapshot);
 
   useEffect(() => {
-    applyTheme(theme);
+    // Apply the live client theme instead of a stale hydration snapshot so the
+    // pre-paint inline script is never briefly overwritten.
+    applyTheme(getThemeSnapshot());
   }, [theme]);
 
   const setTheme = (next: Theme) => {
     try {
-      localStorage.setItem(STORAGE_KEY, next);
+      localStorage.setItem(THEME_STORAGE_KEY, next);
     } catch {
       // ignore
     }
