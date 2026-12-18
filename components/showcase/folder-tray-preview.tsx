@@ -28,11 +28,7 @@ export const WORKSPACE_FOLDERS: FolderItem<WorkspaceData>[] = [
     badge: "3 files",
     description:
       "An inquiry into why physical metaphors, paper grain, and spring physics make digital software feel durable and human.",
-    items: [
-      { label: "essay.md" },
-      { label: "references.bib" },
-      { label: "figures.svg" },
-    ],
+    items: [{ label: "essay.md" }, { label: "references.bib" }, { label: "figures.svg" }],
     content: (
       <div className="space-y-3">
         <p>
@@ -148,9 +144,7 @@ export const WORKSPACE_FOLDERS: FolderItem<WorkspaceData>[] = [
     items: [{ label: "CHANGELOG.md" }],
     content: (
       <div className="space-y-2.5">
-        <p className="font-mono text-xs tracking-wider uppercase opacity-75">
-          Release Changelog
-        </p>
+        <p className="font-mono text-xs tracking-wider uppercase opacity-75">Release Changelog</p>
         <p>• Hairline Riffle 3D isometric tray with interactive spring card riffle physics.</p>
         <p>
           • Active-folder caption showing contents, category, and metadata while browsing the tray.
@@ -368,10 +362,7 @@ export function FolderTrayPreview({
     <>
       {/* 3D Folder Tray Preview Container */}
       <div
-        className={cn(
-          "flex w-full flex-col items-center gap-3 px-4 pt-2",
-          showControls && "pb-16"
-        )}
+        className={cn("flex w-full flex-col items-center gap-3 px-4 pt-2", showControls && "pb-16")}
       >
         <div ref={trayRef} className="flex w-full justify-center">
           <FolderTray<WorkspaceData>

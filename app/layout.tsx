@@ -2,12 +2,7 @@ import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import "./globals.css";
 import { ThemeProvider } from "@/components/providers/theme-provider";
-import {
-  parseTheme,
-  THEME_COOKIE_KEY,
-  THEME_COOKIE_MAX_AGE,
-  THEME_STORAGE_KEY,
-} from "@/lib/theme";
+import { parseTheme, THEME_COOKIE_KEY, THEME_COOKIE_MAX_AGE, THEME_STORAGE_KEY } from "@/lib/theme";
 
 export const metadata: Metadata = {
   title: "Chromaline · Line-Art Components for Modern React",

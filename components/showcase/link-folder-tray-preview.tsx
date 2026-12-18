@@ -91,12 +91,7 @@ export const NAV_FOLDERS: FolderItem[] = [
 export function LinkFolderTrayPreview() {
   return (
     <div className="flex w-full flex-col items-center px-4 pt-2 pb-4">
-      <FolderTray
-        folders={NAV_FOLDERS}
-        variant="color"
-        intensity={0.65}
-        defaultSelected={0}
-      />
+      <FolderTray folders={NAV_FOLDERS} variant="color" intensity={0.65} defaultSelected={0} />
     </div>
   );
 }

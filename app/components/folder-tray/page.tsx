@@ -43,7 +43,13 @@ const CODE_EXAMPLE_LINES = [
   },
   {
     num: 8,
-    parts: [{ text: "      " }, prop("category"), { text: ": " }, str('"Guidelines"'), { text: "," }],
+    parts: [
+      { text: "      " },
+      prop("category"),
+      { text: ": " },
+      str('"Guidelines"'),
+      { text: "," },
+    ],
   },
   {
     num: 9,
@@ -88,11 +94,23 @@ const CODE_EXAMPLE_LINES = [
   { num: 14, parts: [{ text: "      " }, prop("id"), { text: ": " }, str('"p2"'), { text: "," }] },
   {
     num: 15,
-    parts: [{ text: "      " }, prop("name"), { text: ": " }, str('"Release Notes"'), { text: "," }],
+    parts: [
+      { text: "      " },
+      prop("name"),
+      { text: ": " },
+      str('"Release Notes"'),
+      { text: "," },
+    ],
   },
   {
     num: 16,
-    parts: [{ text: "      " }, prop("category"), { text: ": " }, str('"Changelog"'), { text: "," }],
+    parts: [
+      { text: "      " },
+      prop("category"),
+      { text: ": " },
+      str('"Changelog"'),
+      { text: "," },
+    ],
   },
   {
     num: 17,
@@ -143,7 +161,13 @@ const CODE_EXAMPLE_LINES = [
   },
   {
     num: 24,
-    parts: [{ text: "      " }, prop("category"), { text: ": " }, str('"Engineering"'), { text: "," }],
+    parts: [
+      { text: "      " },
+      prop("category"),
+      { text: ": " },
+      str('"Engineering"'),
+      { text: "," },
+    ],
   },
   {
     num: 25,

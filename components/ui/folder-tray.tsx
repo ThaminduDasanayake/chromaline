@@ -393,10 +393,7 @@ export function FolderTray<T = unknown>({
             displayedSource.fill ||
             displayedSource.color ||
             effectiveDefaultBody,
-          dark:
-            displayedSource.darkOutline ||
-            displayedSource.outline ||
-            effectiveDefaultDark,
+          dark: displayedSource.darkOutline || displayedSource.outline || effectiveDefaultDark,
         }
     : null;
   const captionItems = displayedFolder?.items ?? [];
@@ -404,16 +401,12 @@ export function FolderTray<T = unknown>({
     displayedFolder?.badge !== undefined &&
     displayedFolder?.badge !== null &&
     displayedFolder?.badge !== "";
-  const itemCountLabel =
-    captionItems.length === 1 ? "1 item" : `${captionItems.length} items`;
+  const itemCountLabel = captionItems.length === 1 ? "1 item" : `${captionItems.length} items`;
 
   return (
     <div
       data-theme={theme !== "auto" ? theme : undefined}
-      className={cn(
-        "folder-tray flex w-full max-w-[460px] flex-col gap-3 select-none",
-        className
-      )}
+      className={cn("folder-tray flex w-full max-w-[460px] flex-col gap-3 select-none", className)}
       style={{ ...(style || {}), ...cssColorVariables } as React.CSSProperties}
     >
       {/* 3D Isometric Folder Tray Container */}

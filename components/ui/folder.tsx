@@ -196,7 +196,9 @@ export function Folder({
   const depthOffsetX = depthValue * 0.95;
   const depthOffsetY = -depthValue * 0.95;
 
-  const hasHeader = Boolean(label || subtitle || badge !== undefined && badge !== null && badge !== "");
+  const hasHeader = Boolean(
+    label || subtitle || (badge !== undefined && badge !== null && badge !== "")
+  );
   const isInteractive = Boolean(href || onClick);
 
   const wrapperClassName = cn(
@@ -345,9 +347,7 @@ export function Folder({
         <div
           className={cn(
             "absolute flex flex-col",
-            hasHeader
-              ? "top-[31%] right-[9%] bottom-[7%] left-[9%] overflow-hidden"
-              : "inset-0",
+            hasHeader ? "top-[31%] right-[9%] bottom-[7%] left-[9%] overflow-hidden" : "inset-0",
             contentClassName
           )}
         >
