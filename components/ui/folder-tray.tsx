@@ -482,7 +482,16 @@ export function FolderTray<T = unknown>({
               )}
 
               <span className="ml-auto flex shrink-0 items-center">
-                {hasBadge ? (
+                {displayedFolder.href ? (
+                  <span
+                    className={cn(
+                      "rounded-full px-1.5 py-0.5 font-mono text-[10px] leading-none font-semibold",
+                      isDark ? "bg-white/10 text-zinc-300" : "bg-slate-100 text-slate-600"
+                    )}
+                  >
+                    Link ↗
+                  </span>
+                ) : hasBadge ? (
                   <span
                     className={cn(
                       "rounded-full px-1.5 py-0.5 font-mono text-[10px] leading-none font-semibold",

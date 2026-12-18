@@ -70,10 +70,8 @@ export const WORKSPACE_FOLDERS: FolderItem<WorkspaceData>[] = [
     darkOutline: "#232327",
     lightOutline: "#CCE5FF",
     category: "Primitive",
-    badge: "2 files",
     description:
       "Tactile micro-interaction button with spring press dynamics and dual-tone border bevels.",
-    items: [{ label: "button.tsx" }, { label: "button.test.tsx" }],
     data: {
       branch: "main",
       status: "deployed",
@@ -127,10 +125,8 @@ export const WORKSPACE_FOLDERS: FolderItem<WorkspaceData>[] = [
     darkOutline: "#232327",
     lightOutline: "#FFF4C2",
     category: "Primitive",
-    badge: "2 files",
     description:
       "Individual SVG manila folder card with 5 ruled lines, dual-layer borders, and dynamic fill.",
-    items: [{ label: "folder.tsx" }, { label: "registry.json" }],
     data: {
       branch: "main",
       status: "synced",
