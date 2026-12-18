@@ -279,7 +279,7 @@ const PROPS_DATA: PropItem[] = [
     name: "variant",
     type: '"color" | "original"',
     default: '"color"',
-    desc: "Visual theme: vibrant colored folders or monochrome white line-art.",
+    desc: '"original" keeps folders, caption, and accents monochrome; "color" uses configured folder colors and tinted caption accents.',
   },
   {
     name: "theme",

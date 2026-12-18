@@ -53,7 +53,7 @@ export interface FolderItem<T = unknown> {
 export interface FolderTrayProps<T = unknown> {
   /** Array of folder cards (1 to 8). Each folder defines bodyColor, darkOutline, and lightOutline. */
   folders: FolderItem<T>[];
-  /** Visual theme variant: "color" for vibrant colored folders, "original" for clean monochrome line-art (default: "color") */
+  /** Visual mode: "original" keeps folders, caption, and accents monochrome; "color" uses configured folder colors and tinted caption accents (default: "color") */
   variant?: "color" | "original";
   /** Visual theme mode: "light" | "dark" | "auto" (default: "auto") */
   theme?: "light" | "dark" | "auto";
@@ -382,21 +382,22 @@ export function FolderTray<T = unknown>({
   const displayedIndex = safeHoverIndex ?? safeSelectedIndex;
   const displayedSource = folders[displayedIndex];
   const captionAccent = displayedSource
-    ? {
-        body:
-          displayedSource.bodyColor ||
-          displayedSource.fill ||
-          displayedSource.color ||
-          (isOriginal
-            ? isDark
-              ? "#3f3f46"
-              : "#E4E4E7"
-            : effectiveDefaultBody),
-        dark:
-          displayedSource.darkOutline ||
-          displayedSource.outline ||
-          (isDark ? "#d0d6e0" : "#232327"),
-      }
+    ? isOriginal
+      ? {
+          body: isDark ? "#1a1a1a" : "#FFFFFF",
+          dark: isDark ? "#d0d6e0" : "#232327",
+        }
+      : {
+          body:
+            displayedSource.bodyColor ||
+            displayedSource.fill ||
+            displayedSource.color ||
+            effectiveDefaultBody,
+          dark:
+            displayedSource.darkOutline ||
+            displayedSource.outline ||
+            effectiveDefaultDark,
+        }
     : null;
   const captionItems = displayedFolder?.items ?? [];
   const hasBadge =
@@ -452,6 +453,14 @@ export function FolderTray<T = unknown>({
                 "flex min-h-10 w-full items-center gap-2 rounded-xl border px-3 py-2 text-left shadow-2xs backdrop-blur-xs transition-colors duration-200",
                 isDark ? "border-white/10 bg-white/[0.04]" : "border-black/8 bg-white/75"
               )}
+              style={
+                !isOriginal && captionAccent
+                  ? {
+                      borderColor: `color-mix(in srgb, ${captionAccent.body} 28%, transparent)`,
+                      backgroundImage: `linear-gradient(120deg, color-mix(in srgb, ${captionAccent.body} 10%, transparent), transparent 72%)`,
+                    }
+                  : undefined
+              }
             >
               <span
                 className="h-2.5 w-2.5 shrink-0 rounded-full border"

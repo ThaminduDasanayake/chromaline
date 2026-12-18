@@ -282,10 +282,12 @@ export function FolderTrayPreview({
     : null;
   const workspace = detailFolder?.data;
   const detailAccent = detailSource
-    ? {
-        body: detailSource.bodyColor || detailSource.fill || detailSource.color || "#E461F5",
-        dark: detailSource.darkOutline || detailSource.outline || "#232327",
-      }
+    ? variant === "color"
+      ? {
+          body: detailSource.bodyColor || detailSource.fill || detailSource.color || "#E461F5",
+          dark: detailSource.darkOutline || detailSource.outline || "#232327",
+        }
+      : { body: null, dark: null }
     : null;
 
   const handleOpenFolder = (folder: FolderItem<WorkspaceData>) => {
@@ -412,21 +414,46 @@ export function FolderTrayPreview({
               {/* Accent hairline */}
               <div
                 aria-hidden="true"
-                className="h-[2px] w-full shrink-0"
-                style={{
-                  background: `linear-gradient(90deg, ${detailAccent.body}, transparent)`,
-                }}
+                className={cn(
+                  "h-[2px] w-full shrink-0",
+                  !detailAccent.body &&
+                    "bg-gradient-to-r from-slate-300 to-transparent dark:from-zinc-700"
+                )}
+                style={
+                  detailAccent.body
+                    ? {
+                        background: `linear-gradient(90deg, ${detailAccent.body}, transparent)`,
+                      }
+                    : undefined
+                }
               />
 
               {/* Header */}
-              <header className="flex flex-none items-start justify-between gap-3 border-b border-black/6 px-5 py-4 dark:border-white/8">
+              <header
+                className="flex flex-none items-start justify-between gap-3 border-b border-black/6 px-5 py-4 dark:border-white/8"
+                style={
+                  detailAccent.body
+                    ? {
+                        backgroundImage: `linear-gradient(135deg, color-mix(in srgb, ${detailAccent.body} 10%, transparent), transparent 70%)`,
+                      }
+                    : undefined
+                }
+              >
                 <div className="flex min-w-0 flex-1 items-start gap-2.5">
                   <span
-                    className="mt-[5px] h-2.5 w-2.5 shrink-0 rounded-full border"
-                    style={{
-                      backgroundColor: detailAccent.body,
-                      borderColor: detailAccent.dark,
-                    }}
+                    className={cn(
+                      "mt-[5px] h-2.5 w-2.5 shrink-0 rounded-full border",
+                      !detailAccent.body &&
+                        "border-slate-400 bg-white dark:border-zinc-500 dark:bg-zinc-900"
+                    )}
+                    style={
+                      detailAccent.body && detailAccent.dark
+                        ? {
+                            backgroundColor: detailAccent.body,
+                            borderColor: detailAccent.dark,
+                          }
+                        : undefined
+                    }
                   />
 
                   <div className="min-w-0">
