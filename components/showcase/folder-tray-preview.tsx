@@ -134,11 +134,11 @@ export const WORKSPACE_FOLDERS: FolderItem<WorkspaceData>[] = [
     darkOutline: "#232327",
     lightOutline: "#FFE3CC",
     category: "Changelog",
-    description: "Version 0.1.0 release notes and feature changelog.",
+    description: "Release notes and feature changelog.",
     content: (
       <div className="space-y-2.5">
         <p className="font-mono text-xs tracking-wider uppercase opacity-75">
-          v0.1.0 Release Changelog
+          Release Changelog
         </p>
         <p>• Hairline Riffle 3D isometric tray with interactive spring card riffle physics.</p>
         <p>
@@ -152,7 +152,7 @@ export const WORKSPACE_FOLDERS: FolderItem<WorkspaceData>[] = [
       </div>
     ),
     data: {
-      branch: "v0.1.0",
+      branch: "main",
       status: "deployed",
       updated: "4h ago",
       filesCount: 54,

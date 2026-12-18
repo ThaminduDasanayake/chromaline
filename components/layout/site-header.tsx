@@ -41,17 +41,13 @@ export function SiteHeader({ breadcrumb, className = "" }: SiteHeaderProps) {
           />
         </Link>
 
-        {breadcrumb ? (
+        {breadcrumb && (
           <>
             <span className="text-slate-300 select-none dark:text-zinc-600">/</span>
             <span className="font-mono text-xs text-slate-600 dark:text-zinc-300">
               {breadcrumb}
             </span>
           </>
-        ) : (
-          <span className="rounded-full border border-slate-200 bg-slate-100 px-2 py-0.5 font-mono text-[10px] font-medium text-slate-600 dark:border-white/10 dark:bg-white/10 dark:text-zinc-300">
-            v0.1.0
-          </span>
         )}
       </div>
 
