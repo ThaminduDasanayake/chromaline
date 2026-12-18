@@ -13,6 +13,11 @@ import { Riffle } from "@lucasmarkes/hairline/react";
 import { cn } from "@/lib/utils";
 export { Folder, type FolderProps } from "./folder";
 
+export interface FolderEntry {
+  label: string;
+  meta?: string;
+}
+
 export interface FolderItem<T = unknown> {
   id: string;
   name: string;
@@ -36,16 +41,19 @@ export interface FolderItem<T = unknown> {
 
   category?: string;
   description?: string;
-  /** Custom rich content, article, or notes to render when viewing this folder */
+  /** Optional count or tag shown in the caption */
+  badge?: string | number;
+  /** Optional list of contents shown in the active-folder caption */
+  items?: FolderEntry[];
+  /** Custom rich content, article, or notes for a consumer detail view */
   content?: React.ReactNode;
-  badge?: string;
   data?: T;
 }
 
 export interface FolderTrayProps<T = unknown> {
   /** Array of folder cards (1 to 8). Each folder defines bodyColor, darkOutline, and lightOutline. */
   folders: FolderItem<T>[];
-  /** Visual theme variant: "color" for vibrant colored folders, "original" for clean monochrome line-art (default: "color") */
+  /** Visual mode: "original" keeps folders, caption, and accents monochrome; "color" uses configured folder colors and tinted caption accents (default: "color") */
   variant?: "color" | "original";
   /** Visual theme mode: "light" | "dark" | "auto" (default: "auto") */
   theme?: "light" | "dark" | "auto";
@@ -55,9 +63,9 @@ export interface FolderTrayProps<T = unknown> {
   defaultDarkOutline?: string;
   /** Default light outline (default: "#F9D8FD" in light, "#3e3e44" in dark) */
   defaultLightOutline?: string;
-  /** Callback triggered when a folder is clicked */
+  /** Callback triggered when a folder is clicked / opened */
   onOpen?: (folder: FolderItem<T>) => void;
-  /** Callback triggered when active folder selection changes */
+  /** Callback triggered when a folder is committed as selected (click or keyboard open) */
   onSelect?: (folder: FolderItem<T>) => void;
   /** Callback triggered when a folder is hovered or scrubbed over */
   onHover?: (folder: FolderItem<T> | null) => void;
@@ -65,6 +73,10 @@ export interface FolderTrayProps<T = unknown> {
   defaultSelected?: number;
   /** Spring intensity from 0 to 1 (default: 0.65) */
   intensity?: number;
+  /** Show the active-folder caption below the tray (default: true) */
+  showCaption?: boolean;
+  /** Custom renderer for the active-folder caption */
+  renderCaption?: (folder: FolderItem<T>) => React.ReactNode;
   className?: string;
   style?: React.CSSProperties;
 }
@@ -81,14 +93,20 @@ export function FolderTray<T = unknown>({
   onHover,
   defaultSelected = 0,
   intensity = 0.65,
+  showCaption = true,
+  renderCaption,
   className = "",
   style,
 }: FolderTrayProps<T>) {
-  const [selectedIndex, setSelectedIndex] = useState(defaultSelected);
+  const folderCount = Math.min(folders.length, 8);
+  const [selectedIndex, setSelectedIndex] = useState(() =>
+    Math.min(Math.max(defaultSelected, 0), Math.max(folderCount - 1, 0))
+  );
   const [hoverIndex, setHoverIndex] = useState<number | null>(null);
 
   const containerRef = useRef<HTMLDivElement>(null);
   const lastReportedCard = useRef<number | null>(null);
+  const safeSelectedIndex = Math.min(selectedIndex, Math.max(folderCount - 1, 0));
 
   // Auto-detect dark mode from context/ancestor class when theme="auto"
   const [autoDark, setAutoDark] = useState(false);
@@ -131,27 +149,53 @@ export function FolderTray<T = unknown>({
   const effectiveDefaultDark = defaultDarkOutline || (isDark ? "#d0d6e0" : "#232327");
   const effectiveDefaultLight = defaultLightOutline || (isDark ? "#3e3e44" : "#F9D8FD");
 
+  const resolveColors = useCallback(
+    (item?: FolderItem<T>) => {
+      const body = isOriginal
+        ? isDark
+          ? "#1a1a1a"
+          : "#FFFFFF"
+        : item?.bodyColor || item?.fill || item?.color || effectiveDefaultBody;
+      const dark = isOriginal
+        ? isDark
+          ? "#d0d6e0"
+          : "#232327"
+        : item?.darkOutline || item?.outline || effectiveDefaultDark;
+      const light = isOriginal
+        ? isDark
+          ? "#3e3e44"
+          : "#E0E0E4"
+        : item?.lightOutline || effectiveDefaultLight;
+      return { body, dark, light };
+    },
+    [isOriginal, isDark, effectiveDefaultBody, effectiveDefaultDark, effectiveDefaultLight]
+  );
+
   const getFolderItem = useCallback(
     (idx: number): FolderItem<T> | undefined => {
+      if (idx < 0 || idx >= folderCount) return undefined;
       const folder = folders[idx];
       if (!folder) return undefined;
       if (!isOriginal) return folder;
+      const colors = resolveColors(folder);
       return {
         ...folder,
-        bodyColor: isDark ? "#1a1a1a" : "#FFFFFF",
-        darkOutline: isDark ? "#d0d6e0" : "#232327",
-        lightOutline: isDark ? "#3e3e44" : "#E0E0E4",
+        bodyColor: colors.body,
+        darkOutline: colors.dark,
+        lightOutline: colors.light,
       };
     },
-    [folders, isOriginal, isDark]
+    [folders, folderCount, isOriginal, resolveColors]
   );
 
-  const activeFolder = getFolderItem(selectedIndex) || getFolderItem(0);
-  const displayedFolder =
-    hoverIndex !== null ? getFolderItem(hoverIndex) || activeFolder : activeFolder;
+  const safeHoverIndex =
+    hoverIndex !== null && hoverIndex >= 0 && hoverIndex < folderCount ? hoverIndex : null;
+  const activeFolder = getFolderItem(safeSelectedIndex) || getFolderItem(0);
+  const previewFolder = safeHoverIndex !== null ? getFolderItem(safeHoverIndex) : undefined;
+  const displayedFolder = previewFolder || activeFolder;
 
   const triggerCardAction = useCallback(
-    (f: FolderItem<T>, e?: MouseEvent | React.MouseEvent) => {
+    (f: FolderItem<T>, e?: MouseEvent | React.MouseEvent | React.KeyboardEvent) => {
       onSelect?.(f);
       if (onOpen) {
         onOpen(f);
@@ -186,31 +230,31 @@ export function FolderTray<T = unknown>({
       if (cardGroups.length === 0) return false;
 
       cardGroups.forEach((grp, idx) => {
-        const item = folders[idx];
-        const body = isOriginal
-          ? isDark
-            ? "#1a1a1a"
-            : "#FFFFFF"
-          : item?.bodyColor || item?.fill || item?.color || effectiveDefaultBody;
-        const dark = isOriginal
-          ? isDark
-            ? "#d0d6e0"
-            : "#232327"
-          : item?.darkOutline || item?.outline || effectiveDefaultDark;
-        const light = isOriginal
-          ? isDark
-            ? "#3e3e44"
-            : "#E0E0E4"
-          : item?.lightOutline || effectiveDefaultLight;
-
         const grpEl = grp as HTMLElement;
+
+        // Hide unused card slots when fewer than 8 folders are provided
+        if (idx >= folderCount) {
+          grpEl.removeAttribute("data-card-index");
+          grpEl.removeAttribute("data-selected");
+          grpEl.style.opacity = "0";
+          grpEl.style.pointerEvents = "none";
+          grpEl.style.cursor = "default";
+          grpEl.onclick = null;
+          return;
+        }
+
+        const item = folders[idx];
+        const { body, dark, light } = resolveColors(item);
+
         grpEl.setAttribute("data-card-index", String(idx));
+        grpEl.style.opacity = "";
+        grpEl.style.pointerEvents = "auto";
         grpEl.style.cursor = "pointer";
         grpEl.style.setProperty("--folder-body", body);
         grpEl.style.setProperty("--folder-dark", dark);
         grpEl.style.setProperty("--folder-light", light);
 
-        if (idx === selectedIndex) {
+        if (idx === safeSelectedIndex) {
           grpEl.setAttribute("data-selected", "true");
         } else {
           grpEl.removeAttribute("data-selected");
@@ -259,17 +303,7 @@ export function FolderTray<T = unknown>({
       cancelled = true;
       observer?.disconnect();
     };
-  }, [
-    folders,
-    getFolderItem,
-    selectedIndex,
-    triggerCardAction,
-    isOriginal,
-    isDark,
-    effectiveDefaultBody,
-    effectiveDefaultDark,
-    effectiveDefaultLight,
-  ]);
+  }, [folders, folderCount, resolveColors, getFolderItem, safeSelectedIndex, triggerCardAction]);
 
   // Smooth throttled onRead: only update hover index when crossing between distinct folders
   const handleRead = useCallback(
@@ -278,7 +312,10 @@ export function FolderTray<T = unknown>({
       if (label && label !== "rest") {
         const punchNum = parseInt(label, 10);
         if (!isNaN(punchNum) && punchNum >= 1 && punchNum <= 8) {
-          cardIdx = 8 - punchNum;
+          const idx = 8 - punchNum;
+          if (idx >= 0 && idx < folderCount) {
+            cardIdx = idx;
+          }
         }
       }
 
@@ -289,15 +326,10 @@ export function FolderTray<T = unknown>({
         onHover?.(hovered);
       }
     },
-    [getFolderItem, onHover]
+    [folderCount, getFolderItem, onHover]
   );
 
   const handleContainerClick = (e: React.MouseEvent) => {
-    // Only open if clicking on an actual folder card
-    if (lastReportedCard.current === null) {
-      return;
-    }
-
     const target = e.target as HTMLElement | SVGElement | null;
     const cardEl = target?.closest?.("[data-card-index]");
     if (!cardEl) {
@@ -310,7 +342,7 @@ export function FolderTray<T = unknown>({
         ? parseInt(cardIndexAttr, 10)
         : lastReportedCard.current;
 
-    if (targetIdx !== null) {
+    if (targetIdx !== null && targetIdx >= 0 && targetIdx < folderCount) {
       const f = getFolderItem(targetIdx);
       if (f) {
         setSelectedIndex(targetIdx);
@@ -325,42 +357,56 @@ export function FolderTray<T = unknown>({
     onHover?.(null);
   };
 
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key !== "Enter" && e.key !== " ") return;
+
+    const targetIdx = safeHoverIndex ?? safeSelectedIndex;
+    const f = getFolderItem(targetIdx);
+    if (!f) return;
+
+    e.preventDefault();
+    setSelectedIndex(targetIdx);
+    triggerCardAction(f, e);
+  };
+
   // Build 3 distinct CSS color variables for each folder (body, dark outline, light outline)
   const cssColorVariables: Record<string, string> = {};
   folders.slice(0, 8).forEach((item, idx) => {
-    const body = isOriginal
-      ? isDark
-        ? "#1a1a1a"
-        : "#FFFFFF"
-      : item.bodyColor || item.fill || item.color || effectiveDefaultBody;
-    const dark = isOriginal
-      ? isDark
-        ? "#d0d6e0"
-        : "#232327"
-      : item.darkOutline || item.outline || effectiveDefaultDark;
-    const light = isOriginal
-      ? isDark
-        ? "#3e3e44"
-        : "#E0E0E4"
-      : item.lightOutline || effectiveDefaultLight;
-
+    const { body, dark, light } = resolveColors(item);
     cssColorVariables[`--folder-body-${idx}`] = body;
     cssColorVariables[`--folder-dark-${idx}`] = dark;
     cssColorVariables[`--folder-light-${idx}`] = light;
   });
 
   const riffleTheme = isDark ? "dark" : "light";
+  const displayedIndex = safeHoverIndex ?? safeSelectedIndex;
+  const displayedSource = folders[displayedIndex];
+  const captionAccent = displayedSource
+    ? isOriginal
+      ? {
+          body: isDark ? "#1a1a1a" : "#FFFFFF",
+          dark: isDark ? "#d0d6e0" : "#232327",
+        }
+      : {
+          body:
+            displayedSource.bodyColor ||
+            displayedSource.fill ||
+            displayedSource.color ||
+            effectiveDefaultBody,
+          dark: displayedSource.darkOutline || displayedSource.outline || effectiveDefaultDark,
+        }
+    : null;
+  const captionItems = displayedFolder?.items ?? [];
+  const hasBadge =
+    displayedFolder?.badge !== undefined &&
+    displayedFolder?.badge !== null &&
+    displayedFolder?.badge !== "";
+  const itemCountLabel = captionItems.length === 1 ? "1 item" : `${captionItems.length} items`;
 
   return (
     <div
       data-theme={theme !== "auto" ? theme : undefined}
-      className={cn(
-        "folder-tray relative aspect-[5/4] w-full max-w-[460px] select-none",
-        isDark
-          ? "[&_[data-card-index]_circle.dot]:![fill:var(--folder-dark,#d0d6e0)] [&_[data-card-index]_circle.dot]:![stroke:none] [&_[data-card-index]_circle.dot.m]:![fill:var(--folder-dark,#d0d6e0)] [&_[data-card-index]_circle.dot.off]:![fill:var(--folder-light,#3e3e44)] [&_[data-card-index]_path.lo:not(.nf)]:![fill:var(--folder-body,#1a1a1a)] [&_[data-card-index]_path.lo:not(.nf)]:![stroke:var(--folder-light,#3e3e44)] [&_[data-card-index]_path.nf.lo]:![fill:none] [&_[data-card-index]_path.nf.lo]:![stroke:var(--folder-light,#3e3e44)] [&_[data-card-index]_path.nf:not(.lo)]:![fill:none] [&_[data-card-index]_path.nf:not(.lo)]:![stroke:var(--folder-dark,#d0d6e0)] [&_[data-card-index]_path.sil]:![fill:var(--folder-body,#1a1a1a)] [&_[data-card-index]_path.sil]:![stroke:var(--folder-dark,#d0d6e0)]"
-          : "[&_[data-card-index]_circle.dot]:![fill:var(--folder-dark,#232327)] [&_[data-card-index]_circle.dot]:![stroke:none] [&_[data-card-index]_circle.dot.m]:![fill:var(--folder-dark,#232327)] [&_[data-card-index]_circle.dot.off]:![fill:var(--folder-light,#e0e0e4)] [&_[data-card-index]_path.lo:not(.nf)]:![fill:var(--folder-body,#fff)] [&_[data-card-index]_path.lo:not(.nf)]:![stroke:var(--folder-light,#e0e0e4)] [&_[data-card-index]_path.nf.lo]:![fill:none] [&_[data-card-index]_path.nf.lo]:![stroke:var(--folder-light,#e0e0e4)] [&_[data-card-index]_path.nf:not(.lo)]:![fill:none] [&_[data-card-index]_path.nf:not(.lo)]:![stroke:var(--folder-dark,#232327)] [&_[data-card-index]_path.sil]:![fill:var(--folder-body,#fff)] [&_[data-card-index]_path.sil]:![stroke:var(--folder-dark,#232327)]",
-        className
-      )}
+      className={cn("folder-tray flex w-full max-w-[460px] flex-col gap-3 select-none", className)}
       style={{ ...(style || {}), ...cssColorVariables } as React.CSSProperties}
     >
       {/* 3D Isometric Folder Tray Container */}
@@ -368,9 +414,13 @@ export function FolderTray<T = unknown>({
         ref={containerRef}
         onClick={handleContainerClick}
         onMouseLeave={handleContainerLeave}
-        className={cn("h-full w-full", hoverIndex !== null ? "cursor-pointer" : "cursor-default")}
+        onKeyDown={handleKeyDown}
+        className={cn(
+          "relative aspect-[5/4] w-full",
+          safeHoverIndex !== null ? "cursor-pointer" : "cursor-default"
+        )}
         title={
-          hoverIndex !== null && displayedFolder
+          safeHoverIndex !== null && displayedFolder
             ? displayedFolder.href
               ? `Open link: ${displayedFolder.name} ↗`
               : `View: ${displayedFolder.name}`
@@ -384,6 +434,89 @@ export function FolderTray<T = unknown>({
           style={{ width: "100%", height: "100%" }}
         />
       </div>
+
+      {/* Active Folder Caption */}
+      {showCaption && displayedFolder && captionAccent && (
+        <div aria-live="polite" className="w-full">
+          {renderCaption ? (
+            renderCaption(displayedFolder)
+          ) : (
+            <div
+              className={cn(
+                "flex min-h-10 w-full items-center gap-2 rounded-xl border px-3 py-2 text-left shadow-2xs backdrop-blur-xs transition-colors duration-200",
+                isDark ? "border-white/10 bg-white/[0.04]" : "border-black/8 bg-white/75"
+              )}
+              style={
+                !isOriginal && captionAccent
+                  ? {
+                      borderColor: `color-mix(in srgb, ${captionAccent.body} 28%, transparent)`,
+                      backgroundImage: `linear-gradient(120deg, color-mix(in srgb, ${captionAccent.body} 10%, transparent), transparent 72%)`,
+                    }
+                  : undefined
+              }
+            >
+              <span
+                className="h-2.5 w-2.5 shrink-0 rounded-full border"
+                style={{
+                  backgroundColor: captionAccent.body,
+                  borderColor: captionAccent.dark,
+                }}
+              />
+
+              <span
+                className={cn(
+                  "min-w-0 truncate text-sm font-semibold tracking-tight",
+                  isDark ? "text-zinc-100" : "text-slate-900"
+                )}
+              >
+                {displayedFolder.name}
+              </span>
+
+              {displayedFolder.category && (
+                <span
+                  className={cn(
+                    "shrink-0 font-mono text-[10px] tracking-wider uppercase",
+                    isDark ? "text-zinc-500" : "text-slate-400"
+                  )}
+                >
+                  {displayedFolder.category}
+                </span>
+              )}
+
+              <span className="ml-auto flex shrink-0 items-center">
+                {displayedFolder.href ? (
+                  <span
+                    className={cn(
+                      "rounded-full px-1.5 py-0.5 font-mono text-[10px] leading-none font-semibold",
+                      isDark ? "bg-white/10 text-zinc-300" : "bg-slate-100 text-slate-600"
+                    )}
+                  >
+                    Link ↗
+                  </span>
+                ) : hasBadge ? (
+                  <span
+                    className={cn(
+                      "rounded-full px-1.5 py-0.5 font-mono text-[10px] leading-none font-semibold",
+                      isDark ? "bg-white/10 text-zinc-300" : "bg-slate-100 text-slate-600"
+                    )}
+                  >
+                    {displayedFolder.badge}
+                  </span>
+                ) : captionItems.length > 0 ? (
+                  <span
+                    className={cn(
+                      "font-mono text-[10px]",
+                      isDark ? "text-zinc-500" : "text-slate-400"
+                    )}
+                  >
+                    {itemCountLabel}
+                  </span>
+                ) : null}
+              </span>
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }

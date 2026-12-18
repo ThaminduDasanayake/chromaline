@@ -1,8 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import { FolderItem, FolderTray } from "@/components/ui/folder-tray";
-import { ArrowUpRightIcon } from "@phosphor-icons/react";
 
 export const NAV_FOLDERS: FolderItem[] = [
   {
@@ -90,32 +89,9 @@ export const NAV_FOLDERS: FolderItem[] = [
 ];
 
 export function LinkFolderTrayPreview() {
-  const [hoveredFolder, setHoveredFolder] = useState<FolderItem | null>(null);
-
-  const active = hoveredFolder || NAV_FOLDERS[0];
-
   return (
-    <div className="flex w-full flex-col items-center">
-      {/* 3D Folder Tray */}
-      <div className="flex w-full justify-center">
-        <FolderTray
-          folders={NAV_FOLDERS}
-          variant="color"
-          intensity={0.65}
-          defaultSelected={0}
-          onHover={setHoveredFolder}
-        />
-      </div>
-
-      {/* Dynamic Hover Destination Pill */}
-      <div className="mt-3 flex items-center gap-2 rounded-full border border-slate-200/90 bg-white/95 px-4 py-1.5 shadow-2xs backdrop-blur-xs transition-all duration-150">
-        <span className="font-mono text-[11px] text-slate-500">
-          {active.target === "_blank" ? "External:" : "Link:"}
-        </span>
-        <span className="font-mono text-xs font-semibold text-slate-900">{active.name}</span>
-        <span className="font-mono text-[11px] text-slate-400">{active.href}</span>
-        <ArrowUpRightIcon size={12} weight="bold" className="text-slate-500" />
-      </div>
+    <div className="flex w-full flex-col items-center px-4 pt-2 pb-4">
+      <FolderTray folders={NAV_FOLDERS} variant="color" intensity={0.65} defaultSelected={0} />
     </div>
   );
 }

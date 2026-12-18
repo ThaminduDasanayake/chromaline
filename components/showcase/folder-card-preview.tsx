@@ -41,6 +41,8 @@ export function FolderCardPreview({ showControls = false }: { showControls?: boo
         darkOutline={activeColor.dark}
         lightOutline={activeColor.light}
         tabPosition={selectedFolderTab}
+        label="Design Notes"
+        badge={4}
         className="h-auto w-52 drop-shadow-sm transition-all"
       />
 
