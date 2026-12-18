@@ -7,26 +7,11 @@ export const metadata: Metadata = {
   description:
     "Vibrant line-art components and isometric figures with customizable colorways. Built for React, Next.js, and shadcn.",
   icons: {
-    icon: [
-      {
-        url: "/logo-light.svg",
-        media: "(prefers-color-scheme: light)",
-      },
-      {
-        url: "/logo-dark.svg",
-        media: "(prefers-color-scheme: dark)",
-      },
-    ],
-    shortcut: [
-      {
-        url: "/logo-light.svg",
-        media: "(prefers-color-scheme: light)",
-      },
-      {
-        url: "/logo-dark.svg",
-        media: "(prefers-color-scheme: dark)",
-      },
-    ],
+    icon: {
+      url: "/logo.svg",
+      type: "image/svg+xml",
+    },
+    shortcut: "/logo.svg",
   },
 };
 

@@ -6,6 +6,7 @@ import Image from "next/image";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "./theme-toggle";
+import { Wordmark } from "./brand";
 
 export interface SiteHeaderProps {
   /** Optional breadcrumb path (e.g. "Folder Tray", "Folder", "Button") */
@@ -23,22 +24,7 @@ export function SiteHeader({ breadcrumb, className = "" }: SiteHeaderProps) {
     >
       <div className="flex items-center gap-2.5">
         <Link href="/" className="flex items-center transition-opacity" aria-label="Chromaline">
-          <Image
-            src="/wordmark-light.svg"
-            alt="Chromaline"
-            width={140}
-            height={24}
-            className="h-6 w-auto dark:hidden"
-            priority
-          />
-          <Image
-            src="/wordmark-dark.svg"
-            alt="Chromaline"
-            width={140}
-            height={24}
-            className="hidden h-6 w-auto dark:block"
-            priority
-          />
+          <Wordmark />
         </Link>
 
         {breadcrumb && (
