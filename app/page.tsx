@@ -57,21 +57,28 @@ export default function ChromalineHomePage() {
             </ComponentCard>
           </div>
 
-          {/* Card 2: Button (Compact) */}
+          {/* Card 2: Folder (Medium) */}
+          <div className="mb-5 break-inside-avoid">
+            <ComponentCard title="Folder" href="/components/folder" heightClassName="h-[340px]">
+              <FolderCardPreview />
+            </ComponentCard>
+          </div>
+
+          {/* Card 3: Button (Compact) */}
           <div className="mb-5 break-inside-avoid">
             <ComponentCard title="Button" href="/components/button" heightClassName="h-[260px]">
               <ButtonCardPreview />
             </ComponentCard>
           </div>
 
-          {/* Card 3: Palette (Medium) */}
+          {/* Card 4: Palette (Medium) */}
           <div className="mb-5 break-inside-avoid">
             <ComponentCard title="Palette" href="/components/palette" heightClassName="h-[340px]">
               <PaletteCardPreview />
             </ComponentCard>
           </div>
 
-          {/* Card 4: Checklist (Tall) */}
+          {/* Card 5: Checklist (Tall) */}
           <div className="mb-5 break-inside-avoid">
             <ComponentCard
               title="Checklist"
@@ -82,14 +89,14 @@ export default function ChromalineHomePage() {
             </ComponentCard>
           </div>
 
-          {/* Card 5: Seek (Compact) */}
+          {/* Card 6: Seek (Compact) */}
           <div className="mb-5 break-inside-avoid">
             <ComponentCard title="Seek" href="/components/seek" heightClassName="h-[260px]">
               <SeekCardPreview />
             </ComponentCard>
           </div>
 
-          {/* Card 6: Counter (Medium) */}
+          {/* Card 7: Counter (Medium) */}
           <div className="mb-5 break-inside-avoid">
             <ComponentCard title="Counter" href="/components/counter" heightClassName="h-[320px]">
               <CounterCardPreview />
@@ -97,13 +104,6 @@ export default function ChromalineHomePage() {
           </div>
 
           {/* ── Column 2 Flow ── */}
-          {/* Card 7: Folder (Medium) */}
-          <div className="mb-5 break-inside-avoid">
-            <ComponentCard title="Folder" href="/components/folder" heightClassName="h-[340px]">
-              <FolderCardPreview />
-            </ComponentCard>
-          </div>
-
           {/* Card 8: Toggle (Compact) */}
           <div className="mb-5 break-inside-avoid">
             <ComponentCard title="Toggle" href="/components/toggle" heightClassName="h-[260px]">
