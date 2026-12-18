@@ -51,7 +51,7 @@ export default function ChromalineHomePage() {
             <ComponentCard
               title="Folder Tray"
               href="/components/folder-tray"
-              heightClassName="min-h-[440px]"
+              heightClassName="h-[440px]"
             >
               <FolderTrayPreview showControls={false} />
             </ComponentCard>

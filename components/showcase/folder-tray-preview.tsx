@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useId, useRef, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion, type Variants } from "framer-motion";
 import { FolderItem, FolderTray } from "@/components/ui/folder-tray";
 import { SelectBar } from "@/components/ui/select-bar";
 import { CircleHalfIcon, FileTextIcon, PaletteIcon, XIcon } from "@phosphor-icons/react";
@@ -160,7 +161,7 @@ export const WORKSPACE_FOLDERS: FolderItem<WorkspaceData>[] = [
         </p>
         <p>
           • First-class hybrid routing: seamless support for direct URL navigation alongside rich
-          document/note reading in a clean detail drawer.
+          document/note reading in a focused detail dialog.
         </p>
       </div>
     ),
@@ -251,18 +252,33 @@ export function FolderTrayPreview({
   const [folders] = useState<FolderItem<WorkspaceData>[]>(WORKSPACE_FOLDERS);
   const [variant, setVariant] = useState<"color" | "original">("original");
   const [detailFolder, setDetailFolder] = useState<FolderItem<WorkspaceData> | null>(null);
+  const [dialogOrigin, setDialogOrigin] = useState({ x: 0, y: 0 });
+  const trayRef = useRef<HTMLDivElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const titleId = useId();
+  const shouldReduceMotion = useReducedMotion();
 
-  // Close on Escape key
+  // Close on Escape, lock scroll, and manage focus while the dialog is open.
   useEffect(() => {
+    if (!detailFolder) return;
+
+    const previouslyFocused = document.activeElement as HTMLElement | null;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    closeButtonRef.current?.focus();
+
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setDetailFolder(null);
       }
     };
-    if (detailFolder) {
-      window.addEventListener("keydown", handleKeyDown);
-      return () => window.removeEventListener("keydown", handleKeyDown);
-    }
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = previousOverflow;
+      previouslyFocused?.focus?.();
+    };
   }, [detailFolder]);
 
   const detailSource = detailFolder
@@ -281,8 +297,74 @@ export function FolderTrayPreview({
       window.open(folder.href, folder.target || "_blank", "noopener,noreferrer");
       return;
     }
-    setDetailFolder((prev) => (prev?.id === folder.id ? null : folder));
+
+    if (detailFolder?.id === folder.id) {
+      setDetailFolder(null);
+      return;
+    }
+
+    const folderIndex = folders.findIndex((f) => f.id === folder.id);
+    const cardEl =
+      folderIndex >= 0
+        ? trayRef.current?.querySelector(`[data-card-index="${folderIndex}"]`)
+        : null;
+    const rect = cardEl?.getBoundingClientRect();
+
+    if (rect) {
+      setDialogOrigin({
+        x: rect.left + rect.width / 2 - window.innerWidth / 2,
+        y: rect.top + rect.height / 2 - window.innerHeight / 2,
+      });
+    } else {
+      setDialogOrigin({ x: 0, y: 0 });
+    }
+
+    setDetailFolder(folder);
   };
+
+  const overlayVariants: Variants = {
+    initial: { opacity: 0 },
+    animate: { opacity: 1, transition: { duration: shouldReduceMotion ? 0 : 0.2 } },
+    exit: { opacity: 0, transition: { duration: shouldReduceMotion ? 0 : 0.16 } },
+  };
+
+  const dialogVariants: Variants = shouldReduceMotion
+    ? {
+        initial: { opacity: 0 },
+        animate: { opacity: 1, transition: { duration: 0.16 } },
+        exit: { opacity: 0, transition: { duration: 0.12 } },
+      }
+    : {
+        initial: {
+          opacity: 0,
+          x: dialogOrigin.x,
+          y: dialogOrigin.y,
+          scale: 0.16,
+          rotateX: 18,
+        },
+        animate: {
+          opacity: 1,
+          x: 0,
+          y: 0,
+          scale: 1,
+          rotateX: 0,
+          transition: {
+            type: "spring",
+            stiffness: 340,
+            damping: 30,
+            mass: 0.85,
+            opacity: { duration: 0.18, ease: "easeOut" },
+          },
+        },
+        exit: {
+          opacity: 0,
+          x: dialogOrigin.x,
+          y: dialogOrigin.y,
+          scale: 0.16,
+          rotateX: 10,
+          transition: { duration: 0.22, ease: [0.4, 0, 0.2, 1] },
+        },
+      };
 
   return (
     <>
@@ -293,167 +375,194 @@ export function FolderTrayPreview({
           showControls && "pb-16"
         )}
       >
-        <FolderTray<WorkspaceData>
-          folders={folders}
-          variant={variant}
-          theme={theme}
-          intensity={0.65}
-          defaultSelected={0}
-          onOpen={handleOpenFolder}
-        />
+        <div ref={trayRef} className="flex w-full justify-center">
+          <FolderTray<WorkspaceData>
+            folders={folders}
+            variant={variant}
+            theme={theme}
+            intensity={0.65}
+            defaultSelected={0}
+            onOpen={handleOpenFolder}
+          />
+        </div>
+      </div>
 
-        {/* Inline Folder Detail Panel */}
+      {/* Centered Folder Detail Dialog with Folder-Origin Motion */}
+      <AnimatePresence>
         {detailFolder && detailSource && detailAccent && (
-          <section
+          <motion.div
+            key="folder-detail"
             data-theme={theme !== "auto" ? theme : undefined}
-            aria-label={`${detailFolder.name} details`}
-            className="animate-in fade-in slide-in-from-top-1 w-full max-w-[460px] overflow-hidden rounded-2xl border border-black/8 bg-white/75 text-left shadow-2xs backdrop-blur-xs duration-200 dark:border-white/10 dark:bg-white/[0.04]"
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
+            initial="initial"
+            animate="animate"
+            exit="exit"
           >
-            {/* Accent hairline */}
-            <div
+            <motion.div
               aria-hidden="true"
-              className="h-[2px] w-full"
-              style={{
-                background: `linear-gradient(90deg, ${detailAccent.body}, transparent)`,
-              }}
+              variants={overlayVariants}
+              onClick={() => setDetailFolder(null)}
+              className="absolute inset-0 bg-slate-950/45 backdrop-blur-xs"
             />
 
-            {/* Header */}
-            <header className="flex items-start justify-between gap-3 border-b border-black/6 px-4 py-3 dark:border-white/8">
-              <div className="flex min-w-0 flex-1 items-start gap-2">
-                <span
-                  className="mt-[5px] h-2.5 w-2.5 shrink-0 rounded-full border"
-                  style={{
-                    backgroundColor: detailAccent.body,
-                    borderColor: detailAccent.dark,
-                  }}
-                />
+            <motion.div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby={titleId}
+              variants={dialogVariants}
+              style={{ transformPerspective: 1200, transformOrigin: "center" }}
+              className="relative flex max-h-[80vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-black/10 bg-white text-left text-slate-950 shadow-2xl dark:border-white/10 dark:bg-[#111113] dark:text-zinc-100"
+            >
+              {/* Accent hairline */}
+              <div
+                aria-hidden="true"
+                className="h-[2px] w-full shrink-0"
+                style={{
+                  background: `linear-gradient(90deg, ${detailAccent.body}, transparent)`,
+                }}
+              />
 
-                <div className="min-w-0">
-                  <h2 className="truncate text-sm leading-snug font-semibold tracking-tight text-slate-900 dark:text-zinc-100">
-                    {detailFolder.name}
-                  </h2>
+              {/* Header */}
+              <header className="flex flex-none items-start justify-between gap-3 border-b border-black/6 px-5 py-4 dark:border-white/8">
+                <div className="flex min-w-0 flex-1 items-start gap-2.5">
+                  <span
+                    className="mt-[5px] h-2.5 w-2.5 shrink-0 rounded-full border"
+                    style={{
+                      backgroundColor: detailAccent.body,
+                      borderColor: detailAccent.dark,
+                    }}
+                  />
 
-                  {(detailFolder.category ||
-                    (detailFolder.badge !== undefined &&
-                      detailFolder.badge !== null &&
-                      detailFolder.badge !== "")) && (
-                    <div className="mt-1 flex flex-wrap items-center gap-1.5">
-                      {detailFolder.category && (
-                        <span className="font-mono text-[10px] tracking-wider text-slate-400 uppercase dark:text-zinc-500">
-                          {detailFolder.category}
-                        </span>
-                      )}
+                  <div className="min-w-0">
+                    <h2
+                      id={titleId}
+                      className="truncate text-base leading-snug font-semibold tracking-tight"
+                    >
+                      {detailFolder.name}
+                    </h2>
 
-                      {detailFolder.badge !== undefined &&
+                    {(detailFolder.category ||
+                      (detailFolder.badge !== undefined &&
                         detailFolder.badge !== null &&
-                        detailFolder.badge !== "" && (
-                          <span className="rounded-full bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] leading-none font-semibold text-slate-600 dark:bg-white/10 dark:text-zinc-300">
-                            {detailFolder.badge}
+                        detailFolder.badge !== "")) && (
+                      <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                        {detailFolder.category && (
+                          <span className="font-mono text-[10px] tracking-wider text-slate-400 uppercase dark:text-zinc-500">
+                            {detailFolder.category}
                           </span>
                         )}
-                    </div>
-                  )}
-                </div>
-              </div>
 
-              <button
-                type="button"
-                onClick={() => setDetailFolder(null)}
-                className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full border border-black/8 bg-black/[0.03] text-slate-600 transition-colors hover:bg-black/[0.06] hover:text-slate-900 focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:outline-none dark:border-white/10 dark:bg-white/[0.04] dark:text-zinc-400 dark:hover:bg-white/10 dark:hover:text-zinc-100"
-                title="Close (Esc)"
-                aria-label="Close folder details"
-              >
-                <XIcon size={13} weight="bold" />
-              </button>
-            </header>
-
-            {/* Body */}
-            <div className="space-y-5 px-4 py-4">
-              {detailFolder.description && (
-                <p className="text-sm leading-relaxed text-slate-600 dark:text-zinc-400">
-                  {detailFolder.description}
-                </p>
-              )}
-
-              {(detailFolder.items?.length ?? 0) > 0 && (
-                <section>
-                  <h3 className="font-mono text-[10px] tracking-wider text-slate-400 uppercase dark:text-zinc-500">
-                    Inside
-                  </h3>
-                  <ul className="mt-2 divide-y divide-black/5 overflow-hidden rounded-lg border border-black/8 dark:divide-white/5 dark:border-white/10">
-                    {detailFolder.items?.map((item, idx) => (
-                      <li
-                        key={`${item.label}-${idx}`}
-                        className="flex items-center gap-2.5 px-3 py-2"
-                      >
-                        <FileTextIcon
-                          size={14}
-                          weight="bold"
-                          className="shrink-0 text-slate-400 dark:text-zinc-500"
-                        />
-                        <span className="truncate font-mono text-xs text-slate-700 dark:text-zinc-200">
-                          {item.label}
-                        </span>
-                        {item.meta && (
-                          <span className="ml-auto shrink-0 font-mono text-[10px] text-slate-400 dark:text-zinc-500">
-                            {item.meta}
-                          </span>
-                        )}
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-              )}
-
-              {detailFolder.content && (
-                <section>
-                  <h3 className="font-mono text-[10px] tracking-wider text-slate-400 uppercase dark:text-zinc-500">
-                    Notes
-                  </h3>
-                  <div className="mt-2 text-sm leading-relaxed text-slate-700 dark:text-zinc-300">
-                    {detailFolder.content}
+                        {detailFolder.badge !== undefined &&
+                          detailFolder.badge !== null &&
+                          detailFolder.badge !== "" && (
+                            <span className="rounded-full bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] leading-none font-semibold text-slate-600 dark:bg-white/10 dark:text-zinc-300">
+                              {detailFolder.badge}
+                            </span>
+                          )}
+                      </div>
+                    )}
                   </div>
-                </section>
-              )}
+                </div>
 
-              {workspace && (
-                <section>
-                  <h3 className="font-mono text-[10px] tracking-wider text-slate-400 uppercase dark:text-zinc-500">
-                    Workspace
-                  </h3>
-                  <dl className="mt-2 grid grid-cols-3 gap-2">
-                    <div className="rounded-lg border border-black/8 bg-black/[0.02] px-3 py-2 dark:border-white/10 dark:bg-white/[0.03]">
-                      <dt className="font-mono text-[10px] text-slate-400 dark:text-zinc-500">
-                        Branch
-                      </dt>
-                      <dd className="mt-0.5 truncate font-mono text-xs font-medium text-slate-700 dark:text-zinc-200">
-                        {workspace.branch}
-                      </dd>
+                <button
+                  ref={closeButtonRef}
+                  type="button"
+                  onClick={() => setDetailFolder(null)}
+                  className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full border border-black/8 bg-black/[0.03] text-slate-600 transition-colors hover:bg-black/[0.06] hover:text-slate-900 focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:outline-none dark:border-white/10 dark:bg-white/[0.04] dark:text-zinc-400 dark:hover:bg-white/10 dark:hover:text-zinc-100"
+                  title="Close (Esc)"
+                  aria-label="Close folder details"
+                >
+                  <XIcon size={13} weight="bold" />
+                </button>
+              </header>
+
+              {/* Scrollable Body */}
+              <div className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-5 py-5">
+                {detailFolder.description && (
+                  <p className="text-sm leading-relaxed text-slate-600 dark:text-zinc-400">
+                    {detailFolder.description}
+                  </p>
+                )}
+
+                {(detailFolder.items?.length ?? 0) > 0 && (
+                  <section>
+                    <h3 className="font-mono text-[10px] tracking-wider text-slate-400 uppercase dark:text-zinc-500">
+                      Inside
+                    </h3>
+                    <ul className="mt-2 divide-y divide-black/5 overflow-hidden rounded-lg border border-black/8 dark:divide-white/5 dark:border-white/10">
+                      {detailFolder.items?.map((item, idx) => (
+                        <li
+                          key={`${item.label}-${idx}`}
+                          className="flex items-center gap-2.5 px-3 py-2"
+                        >
+                          <FileTextIcon
+                            size={14}
+                            weight="bold"
+                            className="shrink-0 text-slate-400 dark:text-zinc-500"
+                          />
+                          <span className="truncate font-mono text-xs text-slate-700 dark:text-zinc-200">
+                            {item.label}
+                          </span>
+                          {item.meta && (
+                            <span className="ml-auto shrink-0 font-mono text-[10px] text-slate-400 dark:text-zinc-500">
+                              {item.meta}
+                            </span>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                )}
+
+                {detailFolder.content && (
+                  <section>
+                    <h3 className="font-mono text-[10px] tracking-wider text-slate-400 uppercase dark:text-zinc-500">
+                      Notes
+                    </h3>
+                    <div className="mt-2 text-sm leading-relaxed text-slate-700 dark:text-zinc-300">
+                      {detailFolder.content}
                     </div>
-                    <div className="rounded-lg border border-black/8 bg-black/[0.02] px-3 py-2 dark:border-white/10 dark:bg-white/[0.03]">
-                      <dt className="font-mono text-[10px] text-slate-400 dark:text-zinc-500">
-                        Status
-                      </dt>
-                      <dd className="mt-0.5 truncate font-mono text-xs font-medium text-slate-700 capitalize dark:text-zinc-200">
-                        {workspace.status}
-                      </dd>
-                    </div>
-                    <div className="rounded-lg border border-black/8 bg-black/[0.02] px-3 py-2 dark:border-white/10 dark:bg-white/[0.03]">
-                      <dt className="font-mono text-[10px] text-slate-400 dark:text-zinc-500">
-                        Updated
-                      </dt>
-                      <dd className="mt-0.5 truncate font-mono text-xs font-medium text-slate-700 dark:text-zinc-200">
-                        {workspace.updated}
-                      </dd>
-                    </div>
-                  </dl>
-                </section>
-              )}
-            </div>
-          </section>
+                  </section>
+                )}
+
+                {workspace && (
+                  <section>
+                    <h3 className="font-mono text-[10px] tracking-wider text-slate-400 uppercase dark:text-zinc-500">
+                      Workspace
+                    </h3>
+                    <dl className="mt-2 grid grid-cols-3 gap-2">
+                      <div className="rounded-lg border border-black/8 bg-black/[0.02] px-3 py-2 dark:border-white/10 dark:bg-white/[0.03]">
+                        <dt className="font-mono text-[10px] text-slate-400 dark:text-zinc-500">
+                          Branch
+                        </dt>
+                        <dd className="mt-0.5 truncate font-mono text-xs font-medium text-slate-700 dark:text-zinc-200">
+                          {workspace.branch}
+                        </dd>
+                      </div>
+                      <div className="rounded-lg border border-black/8 bg-black/[0.02] px-3 py-2 dark:border-white/10 dark:bg-white/[0.03]">
+                        <dt className="font-mono text-[10px] text-slate-400 dark:text-zinc-500">
+                          Status
+                        </dt>
+                        <dd className="mt-0.5 truncate font-mono text-xs font-medium text-slate-700 capitalize dark:text-zinc-200">
+                          {workspace.status}
+                        </dd>
+                      </div>
+                      <div className="rounded-lg border border-black/8 bg-black/[0.02] px-3 py-2 dark:border-white/10 dark:bg-white/[0.03]">
+                        <dt className="font-mono text-[10px] text-slate-400 dark:text-zinc-500">
+                          Updated
+                        </dt>
+                        <dd className="mt-0.5 truncate font-mono text-xs font-medium text-slate-700 dark:text-zinc-200">
+                          {workspace.updated}
+                        </dd>
+                      </div>
+                    </dl>
+                  </section>
+                )}
+              </div>
+            </motion.div>
+          </motion.div>
         )}
-      </div>
+      </AnimatePresence>
 
       {/* Visual Theme Selector: Monochrome (Default) vs Chromatic */}
       {showControls && (
