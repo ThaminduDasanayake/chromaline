@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { Folder } from "@/components/ui/folder";
 import { SelectBar } from "@/components/ui/select-bar";
+import { useTheme } from "@/components/providers/theme-provider";
 import { TextAlignCenterIcon, TextAlignLeftIcon, TextAlignRightIcon } from "@phosphor-icons/react";
 import { FolderColorSelectBar, FOLDER_COLOR_PRESETS } from "./folder-color-select-bar";
 
@@ -26,7 +27,15 @@ export const TAB_POSITIONS = [
   },
 ];
 
-export function FolderCardPreview({ showControls = false }: { showControls?: boolean } = {}) {
+export function FolderCardPreview({
+  showControls = false,
+  theme: themeProp,
+}: {
+  showControls?: boolean;
+  theme?: "light" | "dark" | "auto";
+} = {}) {
+  const { theme: appTheme } = useTheme();
+  const theme = themeProp ?? appTheme;
   const [selectedColorKey, setSelectedColorKey] = useState("dark");
   const [selectedFolderTab, setSelectedFolderTab] = useState<"left" | "center" | "right">("center");
 
@@ -37,6 +46,7 @@ export function FolderCardPreview({ showControls = false }: { showControls?: boo
   return (
     <>
       <Folder
+        theme={theme}
         bodyColor={activeColor.body}
         darkOutline={activeColor.dark}
         lightOutline={activeColor.light}

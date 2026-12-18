@@ -2,6 +2,7 @@
 
 import React from "react";
 import { FolderItem, FolderTray } from "@/components/ui/folder-tray";
+import { useTheme } from "@/components/providers/theme-provider";
 
 export const NAV_FOLDERS: FolderItem[] = [
   {
@@ -89,9 +90,17 @@ export const NAV_FOLDERS: FolderItem[] = [
 ];
 
 export function LinkFolderTrayPreview() {
+  const { theme } = useTheme();
+
   return (
     <div className="flex w-full flex-col items-center px-4 pt-2 pb-4">
-      <FolderTray folders={NAV_FOLDERS} variant="color" intensity={0.65} defaultSelected={0} />
+      <FolderTray
+        folders={NAV_FOLDERS}
+        variant="color"
+        theme={theme}
+        intensity={0.65}
+        defaultSelected={0}
+      />
     </div>
   );
 }
