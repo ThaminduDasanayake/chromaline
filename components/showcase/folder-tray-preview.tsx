@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { Folder, FolderItem, FolderTray } from "@/components/ui/folder-tray";
 import { SelectBar } from "@/components/ui/select-bar";
-import { CircleHalfIcon, PaletteIcon, XIcon } from "@phosphor-icons/react";
+import { CircleHalfIcon, FileTextIcon, PaletteIcon, XIcon } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 
 export interface WorkspaceData {
@@ -24,8 +24,14 @@ export const WORKSPACE_FOLDERS: FolderItem<WorkspaceData>[] = [
     darkOutline: "#232327",
     lightOutline: "#F9D8FD",
     category: "Essay",
+    badge: "3 files",
     description:
       "An inquiry into why physical metaphors, paper grain, and spring physics make digital software feel durable and human.",
+    items: [
+      { label: "essay.md" },
+      { label: "references.bib" },
+      { label: "figures.svg" },
+    ],
     content: (
       <div className="space-y-3">
         <p>
@@ -63,8 +69,10 @@ export const WORKSPACE_FOLDERS: FolderItem<WorkspaceData>[] = [
     darkOutline: "#232327",
     lightOutline: "#CCE5FF",
     category: "Primitive",
+    badge: "2 files",
     description:
       "Tactile micro-interaction button with spring press dynamics and dual-tone border bevels.",
+    items: [{ label: "button.tsx" }, { label: "button.test.tsx" }],
     data: {
       branch: "main",
       status: "deployed",
@@ -81,7 +89,9 @@ export const WORKSPACE_FOLDERS: FolderItem<WorkspaceData>[] = [
     darkOutline: "#232327",
     lightOutline: "#D2F6D8",
     category: "Guidelines",
+    badge: "2 files",
     description: "Core design rules and specifications for tactile UI components.",
+    items: [{ label: "principles.md" }, { label: "tokens.json" }],
     content: (
       <div className="space-y-2.5">
         <p className="font-mono text-xs tracking-wider uppercase opacity-75">Core Principles</p>
@@ -116,8 +126,10 @@ export const WORKSPACE_FOLDERS: FolderItem<WorkspaceData>[] = [
     darkOutline: "#232327",
     lightOutline: "#FFF4C2",
     category: "Primitive",
+    badge: "2 files",
     description:
       "Individual SVG manila folder card with 5 ruled lines, dual-layer borders, and dynamic fill.",
+    items: [{ label: "folder.tsx" }, { label: "registry.json" }],
     data: {
       branch: "main",
       status: "synced",
@@ -134,7 +146,9 @@ export const WORKSPACE_FOLDERS: FolderItem<WorkspaceData>[] = [
     darkOutline: "#232327",
     lightOutline: "#FFE3CC",
     category: "Changelog",
+    badge: "1 file",
     description: "Release notes and feature changelog.",
+    items: [{ label: "CHANGELOG.md" }],
     content: (
       <div className="space-y-2.5">
         <p className="font-mono text-xs tracking-wider uppercase opacity-75">
@@ -142,12 +156,11 @@ export const WORKSPACE_FOLDERS: FolderItem<WorkspaceData>[] = [
         </p>
         <p>• Hairline Riffle 3D isometric tray with interactive spring card riffle physics.</p>
         <p>
-          • Floating 8-color inspector with true-opacity swatches and dynamic text contrast
-          inversion.
+          • Active-folder caption showing contents, category, and metadata while browsing the tray.
         </p>
         <p>
           • First-class hybrid routing: seamless support for direct URL navigation alongside rich
-          document/note reading.
+          document/note reading in a clean detail drawer.
         </p>
       </div>
     ),
@@ -167,7 +180,9 @@ export const WORKSPACE_FOLDERS: FolderItem<WorkspaceData>[] = [
     darkOutline: "#232327",
     lightOutline: "#FFD1D2",
     category: "Incident",
+    badge: "2 files",
     description: "Active hotfixes, security patches, and critical operational notices.",
+    items: [{ label: "alerts.log" }, { label: "audit.json" }],
     content: (
       <div className="space-y-2.5">
         <p className="font-mono text-xs tracking-wider uppercase opacity-75">Notice Queue</p>
@@ -191,8 +206,10 @@ export const WORKSPACE_FOLDERS: FolderItem<WorkspaceData>[] = [
     darkOutline: "#232327",
     lightOutline: "#E4E3E6",
     category: "Engineering",
+    badge: "2 files",
     description:
       "Hairline canvas pipeline driving SVG geometry through CSS variables for instantaneous 0ms repaint performance.",
+    items: [{ label: "architecture.md" }, { label: "pipeline.ts" }],
     data: {
       branch: "v2-release",
       status: "synced",
@@ -209,8 +226,10 @@ export const WORKSPACE_FOLDERS: FolderItem<WorkspaceData>[] = [
     darkOutline: "#232327",
     lightOutline: "#E0E0E4",
     category: "Philosophy",
+    badge: "1 file",
     description:
       "Software should feel like fine stationery: carefully folded, pleasing to touch, and crafted to last.",
+    items: [{ label: "manifesto.md" }],
     data: {
       branch: "main",
       status: "deployed",
@@ -222,28 +241,6 @@ export const WORKSPACE_FOLDERS: FolderItem<WorkspaceData>[] = [
   },
 ];
 
-export const FOLDER_COLOR_OPTIONS = [
-  { name: "Purple", body: "#E461F5", dark: "#232327", light: "#F9D8FD" },
-  { name: "Blue", body: "#4FA7FF", dark: "#232327", light: "#CCE5FF" },
-  { name: "Green", body: "#68DB7B", dark: "#232327", light: "#D2F6D8" },
-  { name: "Yellow", body: "#FFDE55", dark: "#232327", light: "#FFF4C2" },
-  { name: "Orange", body: "#FFA85F", dark: "#232327", light: "#FFE3CC" },
-  { name: "Red", body: "#FF6C6C", dark: "#232327", light: "#FFD1D2" },
-  { name: "Gray", body: "#ADACB0", dark: "#232327", light: "#E4E3E6" },
-  { name: "White", body: "#FFFFFF", dark: "#232327", light: "#E0E0E4" },
-  { name: "Dark", body: "#262626", dark: "#d0d6e0", light: "#3e3e44" },
-];
-
-function isDarkColor(hex?: string): boolean {
-  if (!hex) return true;
-  const clean = hex.replace("#", "");
-  const r = parseInt(clean.substring(0, 2), 16) || 0;
-  const g = parseInt(clean.substring(2, 4), 16) || 0;
-  const b = parseInt(clean.substring(4, 6), 16) || 0;
-  const yiq = (r * 299 + g * 587 + b * 114) / 1000;
-  return yiq < 160;
-}
-
 export function FolderTrayPreview({
   showControls = true,
   theme = "auto",
@@ -251,61 +248,56 @@ export function FolderTrayPreview({
   showControls?: boolean;
   theme?: "light" | "dark" | "auto";
 }) {
-  const [folders, setFolders] = useState<FolderItem<WorkspaceData>[]>(WORKSPACE_FOLDERS);
+  const [folders] = useState<FolderItem<WorkspaceData>[]>(WORKSPACE_FOLDERS);
   const [variant, setVariant] = useState<"color" | "original">("original");
-  const [modalFolder, setModalFolder] = useState<FolderItem<WorkspaceData> | null>(null);
+  const [detailFolder, setDetailFolder] = useState<FolderItem<WorkspaceData> | null>(null);
 
   // Close on Escape key
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
-        setModalFolder(null);
+        setDetailFolder(null);
       }
     };
-    if (modalFolder) {
+    if (detailFolder) {
       window.addEventListener("keydown", handleKeyDown);
       return () => window.removeEventListener("keydown", handleKeyDown);
     }
-  }, [modalFolder]);
+  }, [detailFolder]);
 
-  const activeIndex = modalFolder ? folders.findIndex((f) => f.id === modalFolder.id) : 0;
-  const isDark = modalFolder ? isDarkColor(modalFolder.bodyColor) : true;
-
-  const handleFolderColorChange = (colorKey: string) => {
-    const selectedPreset = FOLDER_COLOR_OPTIONS.find(
-      (opt) => opt.body.toLowerCase() === colorKey.toLowerCase()
-    );
-    if (!selectedPreset || !modalFolder) return;
-
-    const updatedFolder: FolderItem<WorkspaceData> = {
-      ...modalFolder,
-      bodyColor: selectedPreset.body,
-      darkOutline: selectedPreset.dark,
-      lightOutline: selectedPreset.light,
-    };
-
-    setModalFolder(updatedFolder);
-    setFolders((prevFolders) =>
-      prevFolders.map((f) => (f.id === updatedFolder.id ? updatedFolder : f))
-    );
-
-    if (variant === "original" && selectedPreset.name !== "Original") {
-      setVariant("color");
-    }
-  };
+  const detailIndex = detailFolder
+    ? folders.findIndex((f) => f.id === detailFolder.id)
+    : -1;
+  const workspace = detailFolder?.data;
+  const coverColors = detailFolder
+    ? variant === "original"
+      ? theme === "dark"
+        ? { body: "#1a1a1a", dark: "#d0d6e0", light: "#3e3e44" }
+        : { body: "#FFFFFF", dark: "#232327", light: "#E0E0E4" }
+      : {
+          body: detailFolder.bodyColor,
+          dark: detailFolder.darkOutline,
+          light: detailFolder.lightOutline,
+        }
+    : null;
 
   const handleOpenFolder = (folder: FolderItem<WorkspaceData>) => {
     if (folder.href) {
       window.open(folder.href, folder.target || "_blank", "noopener,noreferrer");
     } else {
-      setModalFolder(folder);
+      setDetailFolder(folder);
     }
   };
 
   return (
     <>
       {/* 3D Folder Tray Preview Container */}
-      <div className="flex w-full justify-center">
+      <div
+        className={cn(
+          "flex w-full flex-col items-center px-4 pt-2",
+          showControls && "pb-16"
+        )}
+      >
         <FolderTray<WorkspaceData>
           folders={folders}
           variant={variant}
@@ -340,113 +332,151 @@ export function FolderTrayPreview({
         </div>
       )}
 
-      {/* Folder Preview Modal - Shaped as the Folder Itself without Ruled Lines */}
-      {modalFolder && (
+      {/* Clean Folder Detail Drawer */}
+      {detailFolder && (
         <div
+          data-theme={theme !== "auto" ? theme : undefined}
           role="dialog"
           aria-modal="true"
-          aria-label={`${modalFolder.name} Details`}
-          className="animate-in fade-in fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-slate-950/45 p-4 backdrop-blur-xs duration-200 sm:gap-5"
-          onClick={() => setModalFolder(null)}
+          aria-label={`${detailFolder.name} details`}
+          className="animate-in fade-in fixed inset-0 z-50 flex justify-end bg-slate-950/45 backdrop-blur-xs duration-200"
+          onClick={() => setDetailFolder(null)}
         >
-          <div
-            className="animate-in zoom-in-95 relative aspect-88/65 w-full max-w-175 drop-shadow-[0_30px_50px_rgba(0,0,0,0.45)] filter duration-200 select-none"
+          <aside
+            className="animate-in slide-in-from-right flex h-full w-full max-w-[460px] flex-col border-l border-black/10 bg-white text-slate-950 shadow-2xl duration-200 dark:border-white/10 dark:bg-[#111113] dark:text-zinc-100"
             onClick={(e) => e.stopPropagation()}
           >
-            <Folder
-              theme={theme}
-              bodyColor={modalFolder.bodyColor}
-              darkOutline={modalFolder.darkOutline}
-              lightOutline={modalFolder.lightOutline}
-              borderWidth={2}
-              folderIndex={activeIndex >= 0 ? activeIndex : 0}
-              showLines={false}
-              className="h-full w-full"
-            >
-              {/* Corner Close Button - Inside the folder */}
+            {/* Header */}
+            <header className="flex items-start justify-between gap-3 border-b border-black/8 px-5 py-4 dark:border-white/10">
+              <div className="flex min-w-0 items-start gap-3">
+                <Folder
+                  theme={theme}
+                  bodyColor={coverColors?.body}
+                  darkOutline={coverColors?.dark}
+                  lightOutline={coverColors?.light}
+                  borderWidth={1.3}
+                  folderIndex={detailIndex >= 0 ? detailIndex : 0}
+                  showLines={false}
+                  className="w-20 shrink-0 drop-shadow-sm"
+                />
+
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {detailFolder.category && (
+                      <span className="font-mono text-[10px] tracking-wider text-slate-400 uppercase dark:text-zinc-500">
+                        {detailFolder.category}
+                      </span>
+                    )}
+                    {detailFolder.badge !== undefined &&
+                      detailFolder.badge !== null &&
+                      detailFolder.badge !== "" && (
+                        <span className="rounded-full bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] leading-none font-semibold text-slate-600 dark:bg-white/10 dark:text-zinc-300">
+                          {detailFolder.badge}
+                        </span>
+                      )}
+                  </div>
+
+                  <h2 className="mt-0.5 truncate text-lg font-semibold tracking-tight">
+                    {detailFolder.name}
+                  </h2>
+
+                  {detailFolder.description && (
+                    <p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-zinc-400">
+                      {detailFolder.description}
+                    </p>
+                  )}
+                </div>
+              </div>
+
               <button
                 type="button"
-                onClick={() => setModalFolder(null)}
-                className={cn(
-                  "absolute top-[17%] right-[7%] z-20 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full transition-all active:scale-95 sm:h-9 sm:w-9",
-                  isDark
-                    ? "border border-white/25 bg-black/25 text-white/80 shadow-xs hover:bg-black/45 hover:text-white"
-                    : "border border-black/15 bg-black/10 text-slate-900 shadow-xs hover:bg-black/20 hover:text-slate-950"
-                )}
+                onClick={() => setDetailFolder(null)}
+                className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-black/8 bg-black/[0.03] text-slate-600 transition-colors hover:bg-black/[0.06] hover:text-slate-900 focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:outline-none dark:border-white/10 dark:bg-white/[0.04] dark:text-zinc-400 dark:hover:bg-white/10 dark:hover:text-zinc-100"
                 title="Close (Esc)"
                 aria-label="Close dialog"
               >
                 <XIcon size={15} weight="bold" />
               </button>
+            </header>
 
-              {/* Folder Interior Content */}
-              <div className="absolute inset-0 flex flex-col justify-between px-[8%] pt-[14%] pb-[8%]">
-                <div className="max-w-xl pr-10 sm:pr-12">
-                  <h3
-                    className={cn(
-                      "font-mono text-2xl font-bold tracking-tight sm:text-3xl md:text-4xl",
-                      isDark ? "text-white" : "text-slate-950"
-                    )}
-                  >
-                    {modalFolder.name}
+            {/* Body */}
+            <div className="flex-1 space-y-6 overflow-y-auto px-5 py-5">
+              {(detailFolder.items?.length ?? 0) > 0 && (
+                <section>
+                  <h3 className="font-mono text-[10px] tracking-wider text-slate-400 uppercase dark:text-zinc-500">
+                    Inside
                   </h3>
-                </div>
+                  <ul className="mt-2 divide-y divide-black/5 overflow-hidden rounded-xl border border-black/8 dark:divide-white/5 dark:border-white/10">
+                    {detailFolder.items?.map((item, idx) => (
+                      <li
+                        key={`${item.label}-${idx}`}
+                        className="flex items-center gap-2.5 px-3 py-2.5"
+                      >
+                        <FileTextIcon
+                          size={15}
+                          weight="bold"
+                          className="shrink-0 text-slate-400 dark:text-zinc-500"
+                        />
+                        <span className="truncate font-mono text-xs text-slate-700 dark:text-zinc-200">
+                          {item.label}
+                        </span>
+                        {item.meta && (
+                          <span className="ml-auto shrink-0 font-mono text-[10px] text-slate-400 dark:text-zinc-500">
+                            {item.meta}
+                          </span>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
 
-                {/* Article / Notes Scrollable Area */}
-                <div
-                  className="my-auto max-h-[66%] overflow-y-auto pr-2 select-text"
-                  style={{
-                    scrollbarWidth: "thin",
-                    scrollbarColor: isDark
-                      ? "rgba(255,255,255,0.2) transparent"
-                      : "rgba(0,0,0,0.2) transparent",
-                  }}
-                >
-                  {modalFolder.content ? (
-                    <div
-                      className={cn(
-                        "font-sans text-sm leading-relaxed sm:text-base md:text-lg",
-                        isDark ? "text-white/85" : "text-slate-700"
-                      )}
-                    >
-                      {modalFolder.content}
+              {detailFolder.content && (
+                <section>
+                  <h3 className="font-mono text-[10px] tracking-wider text-slate-400 uppercase dark:text-zinc-500">
+                    Notes
+                  </h3>
+                  <div className="mt-2 text-sm leading-relaxed text-slate-700 dark:text-zinc-300">
+                    {detailFolder.content}
+                  </div>
+                </section>
+              )}
+
+              {workspace && (
+                <section>
+                  <h3 className="font-mono text-[10px] tracking-wider text-slate-400 uppercase dark:text-zinc-500">
+                    Workspace
+                  </h3>
+                  <dl className="mt-2 grid grid-cols-3 gap-2">
+                    <div className="rounded-xl border border-black/8 bg-black/[0.02] px-3 py-2 dark:border-white/10 dark:bg-white/[0.03]">
+                      <dt className="font-mono text-[10px] text-slate-400 dark:text-zinc-500">
+                        Branch
+                      </dt>
+                      <dd className="mt-0.5 truncate font-mono text-xs font-medium text-slate-700 dark:text-zinc-200">
+                        {workspace.branch}
+                      </dd>
                     </div>
-                  ) : (
-                    <p
-                      className={cn(
-                        "font-sans text-sm leading-relaxed sm:text-base md:text-lg",
-                        isDark ? "text-white/85" : "text-slate-700"
-                      )}
-                    >
-                      {modalFolder.description}
-                    </p>
-                  )}
-                </div>
-
-                <div className="h-0.5" />
-              </div>
-            </Folder>
-          </div>
-
-          {/* Floating Color Swatch Palette Toolbar outside the folder */}
-          <div
-            className="animate-in fade-in slide-in-from-bottom-2 z-10 flex items-center justify-center duration-300"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <SelectBar
-              variant="swatches"
-              size="xs"
-              items={FOLDER_COLOR_OPTIONS.map((opt) => ({
-                key: opt.body,
-                color: opt.body,
-                darkOutline: opt.dark,
-                label: opt.name,
-              }))}
-              value={modalFolder.bodyColor}
-              onChange={handleFolderColorChange}
-              ariaLabel="Change folder color"
-            />
-          </div>
+                    <div className="rounded-xl border border-black/8 bg-black/[0.02] px-3 py-2 dark:border-white/10 dark:bg-white/[0.03]">
+                      <dt className="font-mono text-[10px] text-slate-400 dark:text-zinc-500">
+                        Status
+                      </dt>
+                      <dd className="mt-0.5 truncate font-mono text-xs font-medium text-slate-700 capitalize dark:text-zinc-200">
+                        {workspace.status}
+                      </dd>
+                    </div>
+                    <div className="rounded-xl border border-black/8 bg-black/[0.02] px-3 py-2 dark:border-white/10 dark:bg-white/[0.03]">
+                      <dt className="font-mono text-[10px] text-slate-400 dark:text-zinc-500">
+                        Updated
+                      </dt>
+                      <dd className="mt-0.5 truncate font-mono text-xs font-medium text-slate-700 dark:text-zinc-200">
+                        {workspace.updated}
+                      </dd>
+                    </div>
+                  </dl>
+                </section>
+              )}
+            </div>
+          </aside>
         </div>
       )}
     </>

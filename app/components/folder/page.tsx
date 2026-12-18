@@ -76,15 +76,23 @@ const CODE_EXAMPLE_LINES = [
   },
   {
     num: 9,
-    parts: [{ text: "      tabPosition", cls: "text-purple-600" }, { text: '="center"' }],
+    parts: [{ text: "      label", cls: "text-purple-600" }, { text: '="Design Notes"' }],
   },
   {
     num: 10,
+    parts: [{ text: "      badge", cls: "text-purple-600" }, { text: "={4}" }],
+  },
+  {
+    num: 11,
+    parts: [{ text: "      tabPosition", cls: "text-purple-600" }, { text: '="center"' }],
+  },
+  {
+    num: 12,
     parts: [{ text: "      className", cls: "text-purple-600" }, { text: '="w-56 h-auto"' }],
   },
-  { num: 11, parts: [{ text: "    />", cls: "text-slate-500" }] },
-  { num: 12, parts: [{ text: "  );" }] },
-  { num: 13, parts: [{ text: "}" }] },
+  { num: 13, parts: [{ text: "    />", cls: "text-slate-500" }] },
+  { num: 14, parts: [{ text: "  );" }] },
+  { num: 15, parts: [{ text: "}" }] },
 ];
 
 const CODE_EXAMPLE_TEXT = `import { Folder } from "@/components/ui/folder";
@@ -95,6 +103,8 @@ export default function FolderDemo() {
       bodyColor="#E461F5"
       darkOutline="#232327"
       lightOutline="#F9D8FD"
+      label="Design Notes"
+      badge={4}
       tabPosition="center"
       className="w-56 h-auto"
     />
@@ -125,6 +135,48 @@ const PROPS_DATA: PropItem[] = [
     type: "string",
     default: '"#F9D8FD" / "#3e3e44"',
     desc: "Stroke color for the 4 ruled lines and inactive punch dots.",
+  },
+  {
+    name: "label",
+    type: "string",
+    default: "undefined",
+    desc: "Folder title rendered in the header band, above the ruled lines.",
+  },
+  {
+    name: "subtitle",
+    type: "string",
+    default: "undefined",
+    desc: "Optional secondary line rendered under the label.",
+  },
+  {
+    name: "badge",
+    type: "string | number",
+    default: "undefined",
+    desc: "Optional count or tag pill rendered at the right of the header.",
+  },
+  {
+    name: "href",
+    type: "string",
+    default: "undefined",
+    desc: "Optional link destination. Makes the folder keyboard-accessible and renders an anchor.",
+  },
+  {
+    name: "target",
+    type: '"_blank" | "_self" | string',
+    default: "undefined",
+    desc: "Navigation target used with href.",
+  },
+  {
+    name: "onClick",
+    type: "() => void",
+    default: "undefined",
+    desc: "Optional click handler. Renders a button when href is not provided.",
+  },
+  {
+    name: "ariaLabel",
+    type: "string",
+    default: "label",
+    desc: "Accessible label for interactive folders; falls back to label.",
   },
   {
     name: "tabPosition",
@@ -163,10 +215,16 @@ const PROPS_DATA: PropItem[] = [
     desc: "Optional styling and dimension classes for the container or SVG.",
   },
   {
+    name: "contentClassName",
+    type: "string",
+    default: '""',
+    desc: "Optional extra classes for the content overlay.",
+  },
+  {
     name: "children",
     type: "React.ReactNode",
     default: "undefined",
-    desc: "Optional nested content or modal card rendered inside the folder.",
+    desc: "Optional contents rendered below the header band (or across the full face when unlabeled).",
   },
 ];
 
@@ -182,7 +240,7 @@ export default function FolderPage() {
   return (
     <DocsLayout
       title="Folder"
-      description="A standalone forward-facing folder card with exact 84×61 vector proportions, filleted tabs, 4 ruled lines, and 8 punch dots."
+      description="A labelled collection card with exact 84×61 vector proportions, filleted tabs, ruled lines, punch dots, and an optional clickable or linkable surface."
     >
       {/* 1. Preview */}
       <ComponentPreview
@@ -232,6 +290,8 @@ export default function FolderPage() {
             darkOutline={activeColor.dark}
             lightOutline={activeColor.light}
             tabPosition={selectedTabPos}
+            label="Design Notes"
+            badge={4}
             className="h-auto w-64 drop-shadow-md transition-all"
           />
         </div>

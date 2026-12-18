@@ -189,7 +189,7 @@ function buildRegistry() {
     type: "registry:ui",
     title: "Folder Tray",
     description:
-      "Isometric tray of folders with custom solid colors and click-to-open actions. Built with kinematic physics inspired by and powered by @lucasmarkes/hairline.",
+      "Interactive 3D isometric folder tray with kinematic physics, active-folder captions, content previews, and click-to-open actions. Built on @lucasmarkes/hairline.",
     dependencies: ["@lucasmarkes/hairline@^0.5.0"],
     devDependencies: [],
     registryDependencies: [],
@@ -220,7 +220,7 @@ function buildRegistry() {
     type: "registry:ui",
     title: "Folder",
     description:
-      "Standalone forward-facing folder card with exact 84x61 geometry, tab fillets, ruled lines, and punch dots adapted from @lucasmarkes/hairline.",
+      "Labelled standalone folder card with exact 84x61 geometry, tab fillets, ruled lines, punch dots, and optional link or button behavior, adapted from @lucasmarkes/hairline.",
     dependencies: [],
     devDependencies: [],
     registryDependencies: [],
@@ -746,7 +746,7 @@ function buildRegistry() {
         type: "registry:ui",
         title: "Folder Tray",
         description:
-          "Interactive 3D isometric tray of folders with custom solid colors and click-to-open actions. Inspired by and built on @lucasmarkes/hairline.",
+          "Interactive 3D isometric folder tray with kinematic physics, active-folder captions, content previews, and click-to-open actions. Inspired by and built on @lucasmarkes/hairline.",
         dependencies: ["@lucasmarkes/hairline@^0.5.0"],
         files: [
           {
@@ -766,7 +766,7 @@ function buildRegistry() {
         type: "registry:ui",
         title: "Folder",
         description:
-          "Standalone forward-facing folder card with 84x61 vector geometry adapted from @lucasmarkes/hairline.",
+          "Labelled standalone folder card with 84x61 vector geometry, optional link or button behavior, adapted from @lucasmarkes/hairline.",
         files: [
           {
             path: "components/ui/folder.tsx",

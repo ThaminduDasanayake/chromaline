@@ -22,7 +22,24 @@ export interface FolderProps {
   folderIndex?: number; // 0 to 7 to determine exact tab position and active punch dot
   tabPosition?: "left" | "center" | "right";
   showLines?: boolean; // Set to false to hide the 4 horizontal ruled lines
+  /** Folder title rendered in the header band */
+  label?: string;
+  /** Optional secondary line rendered under the label */
+  subtitle?: string;
+  /** Optional count or tag rendered at the right of the header */
+  badge?: string | number;
+  /** Optional link destination. Makes the folder keyboard-accessible. */
+  href?: string;
+  /** Target window/frame for navigation (e.g. "_blank", "_self") */
+  target?: "_blank" | "_self" | string;
+  /** Optional click handler. Renders a button when href is not provided. */
+  onClick?: () => void;
+  /** Accessible label for interactive folders */
+  ariaLabel?: string;
+  /** Optional extra classes for the content overlay */
+  contentClassName?: string;
   className?: string;
+  style?: React.CSSProperties;
   children?: React.ReactNode;
 }
 
@@ -103,10 +120,19 @@ export function Folder({
   folderIndex = 0,
   tabPosition,
   showLines = true,
+  label,
+  subtitle,
+  badge,
+  href,
+  target,
+  onClick,
+  ariaLabel,
+  contentClassName,
   className = "w-44 h-auto drop-shadow-sm",
+  style,
   children,
 }: FolderProps) {
-  const containerRef = useRef<SVGSVGElement | HTMLDivElement | null>(null);
+  const containerRef = useRef<HTMLElement | null>(null);
 
   // Auto-detect dark mode from context/ancestor class when theme="auto"
   const [autoDark, setAutoDark] = useState(false);
@@ -170,100 +196,209 @@ export function Folder({
   const depthOffsetX = depthValue * 0.95;
   const depthOffsetY = -depthValue * 0.95;
 
-  const svgContent = (
-    <svg
-      ref={!children ? (containerRef as React.RefObject<SVGSVGElement>) : undefined}
-      data-theme={theme !== "auto" ? theme : undefined}
-      viewBox={depthValue > 0 ? "-2 -2 89 66" : "-2 -1 88 65"}
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      className={children ? "h-full w-full" : className}
-    >
-      {/* 0. 3D Back Face (Cardstock Thickness Bevel with Light Outline) */}
-      {depthValue > 0 && (
+  const hasHeader = Boolean(label || subtitle || badge !== undefined && badge !== null && badge !== "");
+  const isInteractive = Boolean(href || onClick);
+
+  const wrapperClassName = cn(
+    "relative block appearance-none border-0 bg-transparent p-0 text-left font-inherit",
+    isInteractive &&
+      "cursor-pointer transition-transform duration-200 hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:ring-offset-2 focus-visible:outline-none active:translate-y-0 dark:focus-visible:ring-zinc-500 dark:focus-visible:ring-offset-[#0a0a0a]",
+    className
+  );
+
+  const wrapperStyle: React.CSSProperties = {
+    containerType: "inline-size",
+    aspectRatio: depthValue > 0 ? "89 / 66" : "88 / 65",
+    ...style,
+  };
+
+  const setRef = (node: HTMLElement | null) => {
+    containerRef.current = node;
+  };
+
+  const folderContent = (
+    <>
+      <svg
+        data-theme={theme !== "auto" ? theme : undefined}
+        viewBox={depthValue > 0 ? "-2 -2 89 66" : "-2 -1 88 65"}
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        className="absolute inset-0 h-full w-full"
+      >
+        {/* 0. 3D Back Face (Cardstock Thickness Bevel with Light Outline) */}
+        {depthValue > 0 && (
+          <path
+            d={silhouettePath}
+            transform={`translate(${depthOffsetX}, ${depthOffsetY})`}
+            fill={effectiveBodyColor}
+            stroke={effectiveLightOutline}
+            strokeWidth={borderWidth}
+            vectorEffect="non-scaling-stroke"
+            strokeLinejoin="round"
+          />
+        )}
+
+        {/* 1. Main Folder Silhouette Face (Front Face with Dark Outline) */}
         <path
           d={silhouettePath}
-          transform={`translate(${depthOffsetX}, ${depthOffsetY})`}
           fill={effectiveBodyColor}
-          stroke={effectiveLightOutline}
+          stroke={effectiveDarkOutline}
           strokeWidth={borderWidth}
           vectorEffect="non-scaling-stroke"
           strokeLinejoin="round"
         />
-      )}
 
-      {/* 1. Main Folder Silhouette Face (Front Face with Dark Outline) */}
-      <path
-        d={silhouettePath}
-        fill={effectiveBodyColor}
-        stroke={effectiveDarkOutline}
-        strokeWidth={borderWidth}
-        vectorEffect="non-scaling-stroke"
-        strokeLinejoin="round"
-      />
-
-      {/* 2. Top Header Divider Line below the tab */}
-      {showLines && (
-        <line
-          x1="6"
-          y1="19"
-          x2="78"
-          y2="19"
-          stroke={effectiveDarkOutline}
-          strokeWidth={dividerStrokeWidth}
-          vectorEffect="non-scaling-stroke"
-          strokeLinecap="round"
-        />
-      )}
-
-      {/* 3. Four Horizontal Ruled Lines */}
-      {showLines &&
-        [26, 33, 40, 47].map((y) => (
+        {/* 2. Top Header Divider Line below the tab */}
+        {showLines && (
           <line
-            key={y}
             x1="6"
-            y1={y}
+            y1="19"
             x2="78"
-            y2={y}
-            stroke={effectiveLightOutline}
+            y2="19"
+            stroke={effectiveDarkOutline}
             strokeWidth={dividerStrokeWidth}
             vectorEffect="non-scaling-stroke"
             strokeLinecap="round"
           />
-        ))}
+        )}
 
-      {/* 4. Eight Punch Dots on the Tab (2 rows of 4) */}
-      {Array.from({ length: 8 }).map((_, k) => {
-        const cx = t0 + TW / 2 + ((k % 4) - 1.5) * 3.6;
-        const cy = Math.floor(k / 4) === 0 ? 3.2 : 5.8;
-        const isActive = k === activeDotIndex;
+        {/* 3. Four Horizontal Ruled Lines */}
+        {showLines &&
+          [26, 33, 40, 47].map((y) => (
+            <line
+              key={y}
+              x1="6"
+              y1={y}
+              x2="78"
+              y2={y}
+              stroke={effectiveLightOutline}
+              strokeWidth={dividerStrokeWidth}
+              vectorEffect="non-scaling-stroke"
+              strokeLinecap="round"
+            />
+          ))}
 
-        return (
-          <circle
-            key={k}
-            cx={cx}
-            cy={cy}
-            r={1.05}
-            fill={isActive ? effectiveDarkOutline : effectiveLightOutline}
-            stroke="none"
-          />
-        );
-      })}
-    </svg>
+        {/* 4. Eight Punch Dots on the Tab (2 rows of 4) */}
+        {Array.from({ length: 8 }).map((_, k) => {
+          const cx = t0 + TW / 2 + ((k % 4) - 1.5) * 3.6;
+          const cy = Math.floor(k / 4) === 0 ? 3.2 : 5.8;
+          const isActive = k === activeDotIndex;
+
+          return (
+            <circle
+              key={k}
+              cx={cx}
+              cy={cy}
+              r={1.05}
+              fill={isActive ? effectiveDarkOutline : effectiveLightOutline}
+              stroke="none"
+            />
+          );
+        })}
+      </svg>
+
+      {/* Label / header overlay rendered in the band between the face top and divider line */}
+      {hasHeader && (
+        <div className="pointer-events-none absolute top-[15%] right-[9%] left-[9%] flex h-[15%] items-center justify-between gap-2">
+          <div className="flex min-w-0 flex-col justify-center">
+            {label && (
+              <span
+                className="truncate leading-none font-semibold tracking-tight"
+                style={{
+                  color: effectiveDarkOutline,
+                  fontSize: "clamp(10px, 4.4cqw, 18px)",
+                }}
+              >
+                {label}
+              </span>
+            )}
+            {subtitle && (
+              <span
+                className="mt-0.5 truncate leading-none opacity-75"
+                style={{
+                  color: effectiveDarkOutline,
+                  fontSize: "clamp(7px, 2.7cqw, 11px)",
+                }}
+              >
+                {subtitle}
+              </span>
+            )}
+          </div>
+
+          {badge !== undefined && badge !== null && badge !== "" && (
+            <span
+              className="shrink-0 rounded-full font-mono leading-none font-semibold"
+              style={{
+                backgroundColor: effectiveLightOutline,
+                color: effectiveDarkOutline,
+                fontSize: "clamp(7px, 2.8cqw, 11px)",
+                padding: "0.35em 0.55em",
+              }}
+            >
+              {badge}
+            </span>
+          )}
+        </div>
+      )}
+
+      {children && (
+        <div
+          className={cn(
+            "absolute flex flex-col",
+            hasHeader
+              ? "top-[31%] right-[9%] bottom-[7%] left-[9%] overflow-hidden"
+              : "inset-0",
+            contentClassName
+          )}
+        >
+          {children}
+        </div>
+      )}
+    </>
   );
 
-  if (!children) {
-    return svgContent;
+  if (href) {
+    return (
+      <a
+        ref={setRef as React.Ref<HTMLAnchorElement>}
+        data-theme={theme !== "auto" ? theme : undefined}
+        href={href}
+        target={target}
+        rel={target === "_blank" ? "noopener noreferrer" : undefined}
+        onClick={onClick}
+        aria-label={ariaLabel ?? label}
+        className={wrapperClassName}
+        style={wrapperStyle}
+      >
+        {folderContent}
+      </a>
+    );
+  }
+
+  if (onClick) {
+    return (
+      <button
+        ref={setRef as React.Ref<HTMLButtonElement>}
+        type="button"
+        data-theme={theme !== "auto" ? theme : undefined}
+        onClick={onClick}
+        aria-label={ariaLabel ?? label}
+        className={wrapperClassName}
+        style={wrapperStyle}
+      >
+        {folderContent}
+      </button>
+    );
   }
 
   return (
     <div
-      ref={containerRef as React.RefObject<HTMLDivElement>}
+      ref={setRef as React.Ref<HTMLDivElement>}
       data-theme={theme !== "auto" ? theme : undefined}
-      className={cn("relative", className)}
+      className={wrapperClassName}
+      style={wrapperStyle}
     >
-      {svgContent}
-      <div className="absolute inset-0 flex flex-col">{children}</div>
+      {folderContent}
     </div>
   );
 }
