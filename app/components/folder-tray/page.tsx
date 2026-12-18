@@ -267,13 +267,13 @@ const PROPS_DATA: PropItem[] = [
     name: "showCaption",
     type: "boolean",
     default: "true",
-    desc: "Shows the active-folder caption below the tray with name, category, badge, description, and contents preview.",
+    desc: "Shows the compact active-folder strip below the tray with a color dot, name, category or badge, and item count.",
   },
   {
     name: "renderCaption",
     type: "(folder: FolderItem) => ReactNode",
     default: "undefined",
-    desc: "Custom renderer for the active-folder caption, replacing the built-in caption content.",
+    desc: "Custom renderer for the active-folder caption, replacing the built-in compact strip.",
   },
   {
     name: "variant",
@@ -313,7 +313,7 @@ export default function FolderTrayDocumentationPage() {
   return (
     <DocsLayout
       title="Folder Tray"
-      description="Interactive 3D isometric tray of folders with kinematic physics, an active-folder caption that surfaces what's inside, and click-to-open actions."
+      description="Interactive 3D isometric tray of folders with kinematic physics, a compact active-folder caption, and click-to-open actions."
     >
       {/* 1. Preview */}
       <ComponentPreview

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Folder, FolderItem, FolderTray } from "@/components/ui/folder-tray";
+import { FolderItem, FolderTray } from "@/components/ui/folder-tray";
 import { SelectBar } from "@/components/ui/select-bar";
 import { CircleHalfIcon, FileTextIcon, PaletteIcon, XIcon } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
@@ -265,28 +265,23 @@ export function FolderTrayPreview({
     }
   }, [detailFolder]);
 
-  const detailIndex = detailFolder
-    ? folders.findIndex((f) => f.id === detailFolder.id)
-    : -1;
+  const detailSource = detailFolder
+    ? folders.find((f) => f.id === detailFolder.id) || detailFolder
+    : null;
   const workspace = detailFolder?.data;
-  const coverColors = detailFolder
-    ? variant === "original"
-      ? theme === "dark"
-        ? { body: "#1a1a1a", dark: "#d0d6e0", light: "#3e3e44" }
-        : { body: "#FFFFFF", dark: "#232327", light: "#E0E0E4" }
-      : {
-          body: detailFolder.bodyColor,
-          dark: detailFolder.darkOutline,
-          light: detailFolder.lightOutline,
-        }
+  const detailAccent = detailSource
+    ? {
+        body: detailSource.bodyColor || detailSource.fill || detailSource.color || "#E461F5",
+        dark: detailSource.darkOutline || detailSource.outline || "#232327",
+      }
     : null;
 
   const handleOpenFolder = (folder: FolderItem<WorkspaceData>) => {
     if (folder.href) {
       window.open(folder.href, folder.target || "_blank", "noopener,noreferrer");
-    } else {
-      setDetailFolder(folder);
+      return;
     }
+    setDetailFolder((prev) => (prev?.id === folder.id ? null : folder));
   };
 
   return (
@@ -294,7 +289,7 @@ export function FolderTrayPreview({
       {/* 3D Folder Tray Preview Container */}
       <div
         className={cn(
-          "flex w-full flex-col items-center px-4 pt-2",
+          "flex w-full flex-col items-center gap-3 px-4 pt-2",
           showControls && "pb-16"
         )}
       >
@@ -306,84 +301,58 @@ export function FolderTrayPreview({
           defaultSelected={0}
           onOpen={handleOpenFolder}
         />
-      </div>
 
-      {/* Visual Theme Selector: Monochrome (Default) vs Chromatic */}
-      {showControls && (
-        <div className="absolute inset-x-0 bottom-4 z-10 flex items-center justify-center gap-2">
-          <SelectBar<"color" | "original">
-            size="xs"
-            items={[
-              {
-                key: "original",
-                label: "Monochrome",
-                icon: <CircleHalfIcon size={13} weight="bold" />,
-              },
-              {
-                key: "color",
-                label: "Chromatic",
-                icon: <PaletteIcon size={13} weight="bold" />,
-              },
-            ]}
-            value={variant}
-            onChange={setVariant}
-            ariaLabel="Select folder tray theme"
-          />
-        </div>
-      )}
-
-      {/* Clean Folder Detail Drawer */}
-      {detailFolder && (
-        <div
-          data-theme={theme !== "auto" ? theme : undefined}
-          role="dialog"
-          aria-modal="true"
-          aria-label={`${detailFolder.name} details`}
-          className="animate-in fade-in fixed inset-0 z-50 flex justify-end bg-slate-950/45 backdrop-blur-xs duration-200"
-          onClick={() => setDetailFolder(null)}
-        >
-          <aside
-            className="animate-in slide-in-from-right flex h-full w-full max-w-[460px] flex-col border-l border-black/10 bg-white text-slate-950 shadow-2xl duration-200 dark:border-white/10 dark:bg-[#111113] dark:text-zinc-100"
-            onClick={(e) => e.stopPropagation()}
+        {/* Inline Folder Detail Panel */}
+        {detailFolder && detailSource && detailAccent && (
+          <section
+            data-theme={theme !== "auto" ? theme : undefined}
+            aria-label={`${detailFolder.name} details`}
+            className="animate-in fade-in slide-in-from-top-1 w-full max-w-[460px] overflow-hidden rounded-2xl border border-black/8 bg-white/75 text-left shadow-2xs backdrop-blur-xs duration-200 dark:border-white/10 dark:bg-white/[0.04]"
           >
+            {/* Accent hairline */}
+            <div
+              aria-hidden="true"
+              className="h-[2px] w-full"
+              style={{
+                background: `linear-gradient(90deg, ${detailAccent.body}, transparent)`,
+              }}
+            />
+
             {/* Header */}
-            <header className="flex items-start justify-between gap-3 border-b border-black/8 px-5 py-4 dark:border-white/10">
-              <div className="flex min-w-0 items-start gap-3">
-                <Folder
-                  theme={theme}
-                  bodyColor={coverColors?.body}
-                  darkOutline={coverColors?.dark}
-                  lightOutline={coverColors?.light}
-                  borderWidth={1.3}
-                  folderIndex={detailIndex >= 0 ? detailIndex : 0}
-                  showLines={false}
-                  className="w-20 shrink-0 drop-shadow-sm"
+            <header className="flex items-start justify-between gap-3 border-b border-black/6 px-4 py-3 dark:border-white/8">
+              <div className="flex min-w-0 flex-1 items-start gap-2">
+                <span
+                  className="mt-[5px] h-2.5 w-2.5 shrink-0 rounded-full border"
+                  style={{
+                    backgroundColor: detailAccent.body,
+                    borderColor: detailAccent.dark,
+                  }}
                 />
 
                 <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    {detailFolder.category && (
-                      <span className="font-mono text-[10px] tracking-wider text-slate-400 uppercase dark:text-zinc-500">
-                        {detailFolder.category}
-                      </span>
-                    )}
-                    {detailFolder.badge !== undefined &&
-                      detailFolder.badge !== null &&
-                      detailFolder.badge !== "" && (
-                        <span className="rounded-full bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] leading-none font-semibold text-slate-600 dark:bg-white/10 dark:text-zinc-300">
-                          {detailFolder.badge}
-                        </span>
-                      )}
-                  </div>
-
-                  <h2 className="mt-0.5 truncate text-lg font-semibold tracking-tight">
+                  <h2 className="truncate text-sm leading-snug font-semibold tracking-tight text-slate-900 dark:text-zinc-100">
                     {detailFolder.name}
                   </h2>
 
-                  {detailFolder.description && (
-                    <p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-zinc-400">
-                      {detailFolder.description}
-                    </p>
+                  {(detailFolder.category ||
+                    (detailFolder.badge !== undefined &&
+                      detailFolder.badge !== null &&
+                      detailFolder.badge !== "")) && (
+                    <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                      {detailFolder.category && (
+                        <span className="font-mono text-[10px] tracking-wider text-slate-400 uppercase dark:text-zinc-500">
+                          {detailFolder.category}
+                        </span>
+                      )}
+
+                      {detailFolder.badge !== undefined &&
+                        detailFolder.badge !== null &&
+                        detailFolder.badge !== "" && (
+                          <span className="rounded-full bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] leading-none font-semibold text-slate-600 dark:bg-white/10 dark:text-zinc-300">
+                            {detailFolder.badge}
+                          </span>
+                        )}
+                    </div>
                   )}
                 </div>
               </div>
@@ -391,29 +360,35 @@ export function FolderTrayPreview({
               <button
                 type="button"
                 onClick={() => setDetailFolder(null)}
-                className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-black/8 bg-black/[0.03] text-slate-600 transition-colors hover:bg-black/[0.06] hover:text-slate-900 focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:outline-none dark:border-white/10 dark:bg-white/[0.04] dark:text-zinc-400 dark:hover:bg-white/10 dark:hover:text-zinc-100"
+                className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full border border-black/8 bg-black/[0.03] text-slate-600 transition-colors hover:bg-black/[0.06] hover:text-slate-900 focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:outline-none dark:border-white/10 dark:bg-white/[0.04] dark:text-zinc-400 dark:hover:bg-white/10 dark:hover:text-zinc-100"
                 title="Close (Esc)"
-                aria-label="Close dialog"
+                aria-label="Close folder details"
               >
-                <XIcon size={15} weight="bold" />
+                <XIcon size={13} weight="bold" />
               </button>
             </header>
 
             {/* Body */}
-            <div className="flex-1 space-y-6 overflow-y-auto px-5 py-5">
+            <div className="space-y-5 px-4 py-4">
+              {detailFolder.description && (
+                <p className="text-sm leading-relaxed text-slate-600 dark:text-zinc-400">
+                  {detailFolder.description}
+                </p>
+              )}
+
               {(detailFolder.items?.length ?? 0) > 0 && (
                 <section>
                   <h3 className="font-mono text-[10px] tracking-wider text-slate-400 uppercase dark:text-zinc-500">
                     Inside
                   </h3>
-                  <ul className="mt-2 divide-y divide-black/5 overflow-hidden rounded-xl border border-black/8 dark:divide-white/5 dark:border-white/10">
+                  <ul className="mt-2 divide-y divide-black/5 overflow-hidden rounded-lg border border-black/8 dark:divide-white/5 dark:border-white/10">
                     {detailFolder.items?.map((item, idx) => (
                       <li
                         key={`${item.label}-${idx}`}
-                        className="flex items-center gap-2.5 px-3 py-2.5"
+                        className="flex items-center gap-2.5 px-3 py-2"
                       >
                         <FileTextIcon
-                          size={15}
+                          size={14}
                           weight="bold"
                           className="shrink-0 text-slate-400 dark:text-zinc-500"
                         />
@@ -448,7 +423,7 @@ export function FolderTrayPreview({
                     Workspace
                   </h3>
                   <dl className="mt-2 grid grid-cols-3 gap-2">
-                    <div className="rounded-xl border border-black/8 bg-black/[0.02] px-3 py-2 dark:border-white/10 dark:bg-white/[0.03]">
+                    <div className="rounded-lg border border-black/8 bg-black/[0.02] px-3 py-2 dark:border-white/10 dark:bg-white/[0.03]">
                       <dt className="font-mono text-[10px] text-slate-400 dark:text-zinc-500">
                         Branch
                       </dt>
@@ -456,7 +431,7 @@ export function FolderTrayPreview({
                         {workspace.branch}
                       </dd>
                     </div>
-                    <div className="rounded-xl border border-black/8 bg-black/[0.02] px-3 py-2 dark:border-white/10 dark:bg-white/[0.03]">
+                    <div className="rounded-lg border border-black/8 bg-black/[0.02] px-3 py-2 dark:border-white/10 dark:bg-white/[0.03]">
                       <dt className="font-mono text-[10px] text-slate-400 dark:text-zinc-500">
                         Status
                       </dt>
@@ -464,7 +439,7 @@ export function FolderTrayPreview({
                         {workspace.status}
                       </dd>
                     </div>
-                    <div className="rounded-xl border border-black/8 bg-black/[0.02] px-3 py-2 dark:border-white/10 dark:bg-white/[0.03]">
+                    <div className="rounded-lg border border-black/8 bg-black/[0.02] px-3 py-2 dark:border-white/10 dark:bg-white/[0.03]">
                       <dt className="font-mono text-[10px] text-slate-400 dark:text-zinc-500">
                         Updated
                       </dt>
@@ -476,7 +451,31 @@ export function FolderTrayPreview({
                 </section>
               )}
             </div>
-          </aside>
+          </section>
+        )}
+      </div>
+
+      {/* Visual Theme Selector: Monochrome (Default) vs Chromatic */}
+      {showControls && (
+        <div className="absolute inset-x-0 bottom-4 z-10 flex items-center justify-center gap-2">
+          <SelectBar<"color" | "original">
+            size="xs"
+            items={[
+              {
+                key: "original",
+                label: "Monochrome",
+                icon: <CircleHalfIcon size={13} weight="bold" />,
+              },
+              {
+                key: "color",
+                label: "Chromatic",
+                icon: <PaletteIcon size={13} weight="bold" />,
+              },
+            ]}
+            value={variant}
+            onChange={setVariant}
+            ariaLabel="Select folder tray theme"
+          />
         </div>
       )}
     </>

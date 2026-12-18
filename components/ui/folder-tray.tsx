@@ -379,8 +379,32 @@ export function FolderTray<T = unknown>({
   });
 
   const riffleTheme = isDark ? "dark" : "light";
-  const captionColors = displayedFolder ? resolveColors(displayedFolder) : null;
+  const displayedIndex = safeHoverIndex ?? safeSelectedIndex;
+  const displayedSource = folders[displayedIndex];
+  const captionAccent = displayedSource
+    ? {
+        body:
+          displayedSource.bodyColor ||
+          displayedSource.fill ||
+          displayedSource.color ||
+          (isOriginal
+            ? isDark
+              ? "#3f3f46"
+              : "#E4E4E7"
+            : effectiveDefaultBody),
+        dark:
+          displayedSource.darkOutline ||
+          displayedSource.outline ||
+          (isDark ? "#d0d6e0" : "#232327"),
+      }
+    : null;
   const captionItems = displayedFolder?.items ?? [];
+  const hasBadge =
+    displayedFolder?.badge !== undefined &&
+    displayedFolder?.badge !== null &&
+    displayedFolder?.badge !== "";
+  const itemCountLabel =
+    captionItems.length === 1 ? "1 item" : `${captionItems.length} items`;
 
   return (
     <div
@@ -418,120 +442,66 @@ export function FolderTray<T = unknown>({
       </div>
 
       {/* Active Folder Caption */}
-      {showCaption && displayedFolder && captionColors && (
+      {showCaption && displayedFolder && captionAccent && (
         <div aria-live="polite" className="w-full">
           {renderCaption ? (
             renderCaption(displayedFolder)
           ) : (
             <div
               className={cn(
-                "w-full rounded-2xl border px-4 py-3 text-left shadow-2xs backdrop-blur-xs transition-colors duration-200",
+                "flex min-h-10 w-full items-center gap-2 rounded-xl border px-3 py-2 text-left shadow-2xs backdrop-blur-xs transition-colors duration-200",
                 isDark ? "border-white/10 bg-white/[0.04]" : "border-black/8 bg-white/75"
               )}
             >
-              <div className="flex items-start justify-between gap-3">
-                <div className="flex min-w-0 items-start gap-2.5">
+              <span
+                className="h-2.5 w-2.5 shrink-0 rounded-full border"
+                style={{
+                  backgroundColor: captionAccent.body,
+                  borderColor: captionAccent.dark,
+                }}
+              />
+
+              <span
+                className={cn(
+                  "min-w-0 truncate text-sm font-semibold tracking-tight",
+                  isDark ? "text-zinc-100" : "text-slate-900"
+                )}
+              >
+                {displayedFolder.name}
+              </span>
+
+              {displayedFolder.category && (
+                <span
+                  className={cn(
+                    "shrink-0 font-mono text-[10px] tracking-wider uppercase",
+                    isDark ? "text-zinc-500" : "text-slate-400"
+                  )}
+                >
+                  {displayedFolder.category}
+                </span>
+              )}
+
+              <span className="ml-auto flex shrink-0 items-center">
+                {hasBadge ? (
                   <span
-                    className="mt-[5px] h-2.5 w-2.5 shrink-0 rounded-full border"
-                    style={{
-                      backgroundColor: captionColors.body,
-                      borderColor: captionColors.dark,
-                    }}
-                  />
-                  <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <span
-                        className={cn(
-                          "truncate text-sm font-semibold tracking-tight",
-                          isDark ? "text-zinc-100" : "text-slate-900"
-                        )}
-                      >
-                        {displayedFolder.name}
-                      </span>
-
-                      {displayedFolder.badge !== undefined &&
-                        displayedFolder.badge !== null &&
-                        displayedFolder.badge !== "" && (
-                          <span
-                            className={cn(
-                              "rounded-full px-1.5 py-0.5 font-mono text-[10px] leading-none font-semibold",
-                              isDark
-                                ? "bg-white/10 text-zinc-300"
-                                : "bg-slate-100 text-slate-600"
-                            )}
-                          >
-                            {displayedFolder.badge}
-                          </span>
-                        )}
-
-                      {displayedFolder.category && (
-                        <span
-                          className={cn(
-                            "font-mono text-[10px] tracking-wider uppercase",
-                            isDark ? "text-zinc-500" : "text-slate-400"
-                          )}
-                        >
-                          {displayedFolder.category}
-                        </span>
-                      )}
-                    </div>
-
-                    {displayedFolder.description && (
-                      <p
-                        className={cn(
-                          "mt-0.5 line-clamp-2 text-xs leading-relaxed",
-                          isDark ? "text-zinc-400" : "text-slate-500"
-                        )}
-                      >
-                        {displayedFolder.description}
-                      </p>
-                    )}
-                  </div>
-                </div>
-
-                {displayedFolder.href && (
-                  <span
-                    title={displayedFolder.href}
                     className={cn(
-                      "shrink-0 rounded-full px-2 py-1 font-mono text-[10px] font-medium whitespace-nowrap",
-                      isDark
-                        ? "bg-white/10 text-zinc-300"
-                        : "border border-black/5 bg-slate-100 text-slate-600"
+                      "rounded-full px-1.5 py-0.5 font-mono text-[10px] leading-none font-semibold",
+                      isDark ? "bg-white/10 text-zinc-300" : "bg-slate-100 text-slate-600"
                     )}
                   >
-                    Open ↗
+                    {displayedFolder.badge}
                   </span>
-                )}
-              </div>
-
-              {captionItems.length > 0 && (
-                <div className="mt-2.5 flex flex-wrap items-center gap-1.5 pl-[20px]">
-                  {captionItems.slice(0, 3).map((item, idx) => (
-                    <span
-                      key={`${item.label}-${idx}`}
-                      title={item.meta}
-                      className={cn(
-                        "max-w-[150px] truncate rounded-md border px-1.5 py-0.5 font-mono text-[10px]",
-                        isDark
-                          ? "border-white/10 bg-white/[0.04] text-zinc-300"
-                          : "border-black/8 bg-white/70 text-slate-600"
-                      )}
-                    >
-                      {item.label}
-                    </span>
-                  ))}
-                  {captionItems.length > 3 && (
-                    <span
-                      className={cn(
-                        "font-mono text-[10px]",
-                        isDark ? "text-zinc-500" : "text-slate-400"
-                      )}
-                    >
-                      +{captionItems.length - 3} more
-                    </span>
-                  )}
-                </div>
-              )}
+                ) : captionItems.length > 0 ? (
+                  <span
+                    className={cn(
+                      "font-mono text-[10px]",
+                      isDark ? "text-zinc-500" : "text-slate-400"
+                    )}
+                  >
+                    {itemCountLabel}
+                  </span>
+                ) : null}
+              </span>
             </div>
           )}
         </div>
