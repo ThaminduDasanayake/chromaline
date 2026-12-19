@@ -23,6 +23,7 @@ function buildRegistry() {
   const fluidSearchPath = path.join(__dirname, "../components/ui/fluid-search.tsx");
   const stackPath = path.join(__dirname, "../components/ui/stack.tsx");
   const likePath = path.join(__dirname, "../components/ui/like.tsx");
+  const imageAccordionPath = path.join(__dirname, "../components/ui/image-accordion.tsx");
 
   if (!fs.existsSync(trayPath)) {
     console.error("Component not found:", trayPath);
@@ -69,6 +70,9 @@ function buildRegistry() {
     : "";
   const stackContent = fs.existsSync(stackPath) ? fs.readFileSync(stackPath, "utf8") : "";
   const likeContent = fs.existsSync(likePath) ? fs.readFileSync(likePath, "utf8") : "";
+  const imageAccordionContent = fs.existsSync(imageAccordionPath)
+    ? fs.readFileSync(imageAccordionPath, "utf8")
+    : "";
 
   // Chromaline centralized semantic tokens for shadcn CLI auto-injection
   const chromaCssVars = {
@@ -639,6 +643,27 @@ function buildRegistry() {
     ],
   };
 
+  // 20. Image Accordion
+  const imageAccordionRegistryItem = {
+    $schema: "https://ui.shadcn.com/schema/registry-item.json",
+    name: "image-accordion",
+    type: "registry:ui",
+    title: "Image Accordion",
+    description:
+      "A fixed-width strip of portrait pictures cropped to slivers. Point at one and it opens while its neighbours give up exactly what it takes.",
+    dependencies: ["clsx", "tailwind-merge"],
+    devDependencies: [],
+    registryDependencies: [],
+    files: [
+      {
+        path: "components/ui/image-accordion.tsx",
+        content: imageAccordionContent,
+        type: "registry:ui",
+        target: "components/ui/image-accordion.tsx",
+      },
+    ],
+  };
+
   const outDir = path.join(__dirname, "../public/r");
   fs.mkdirSync(outDir, { recursive: true });
 
@@ -663,6 +688,7 @@ function buildRegistry() {
     fluidSearchRegistryItem,
     stackRegistryItem,
     likeRegistryItem,
+    imageAccordionRegistryItem,
   ];
 
   for (const item of allRegistryItems) {
@@ -726,6 +752,10 @@ function buildRegistry() {
   );
   fs.writeFileSync(path.join(outDir, "stack.json"), JSON.stringify(stackRegistryItem, null, 2));
   fs.writeFileSync(path.join(outDir, "like.json"), JSON.stringify(likeRegistryItem, null, 2));
+  fs.writeFileSync(
+    path.join(outDir, "image-accordion.json"),
+    JSON.stringify(imageAccordionRegistryItem, null, 2)
+  );
 
   const indexRegistry = {
     $schema: "https://ui.shadcn.com/schema/registry.json",
@@ -1043,6 +1073,21 @@ function buildRegistry() {
             path: "components/ui/like.tsx",
             type: "registry:ui",
             target: "components/ui/like.tsx",
+          },
+        ],
+      },
+      {
+        name: "image-accordion",
+        type: "registry:ui",
+        title: "Image Accordion",
+        description:
+          "A fixed-width strip of portrait pictures cropped to slivers. Point at one and it opens while its neighbours give up exactly what it takes.",
+        dependencies: ["clsx", "tailwind-merge"],
+        files: [
+          {
+            path: "components/ui/image-accordion.tsx",
+            type: "registry:ui",
+            target: "components/ui/image-accordion.tsx",
           },
         ],
       },
