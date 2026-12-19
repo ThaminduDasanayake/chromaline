@@ -43,190 +43,143 @@ export default function ChromalineHomePage() {
           </p>
         </div>
 
-        {/* 3-Column Borderless Masonry Grid with Dynamic Non-Uniform Preview Shapes */}
-        <div className="columns-1 gap-5 [column-fill:_balance] md:columns-2 lg:columns-3">
-          {/* ── Column 1 Flow ── */}
+        {/* Row-Major Responsive Grid with Dynamic Non-Uniform Preview Shapes */}
+        <div className="grid grid-cols-1 items-start gap-5 md:grid-cols-2 lg:grid-cols-3">
           {/* Card 1: Folder Tray (Tall) */}
-          <div className="mb-5 break-inside-avoid">
-            <ComponentCard
-              title="Folder Tray"
-              href="/components/folder-tray"
-              heightClassName="h-[440px]"
-            >
-              <FolderTrayPreview showControls={false} />
-            </ComponentCard>
-          </div>
+          <ComponentCard
+            title="Folder Tray"
+            href="/components/folder-tray"
+            heightClassName="h-[440px]"
+          >
+            <FolderTrayPreview showControls={false} />
+          </ComponentCard>
 
           {/* Card 2: Folder (Medium) */}
-          <div className="mb-5 break-inside-avoid">
-            <ComponentCard title="Folder" href="/components/folder" heightClassName="h-[340px]">
-              <FolderCardPreview />
-            </ComponentCard>
-          </div>
+          <ComponentCard title="Folder" href="/components/folder" heightClassName="h-[340px]">
+            <FolderCardPreview />
+          </ComponentCard>
 
           {/* Card 3: Button (Compact) */}
-          <div className="mb-5 break-inside-avoid">
-            <ComponentCard title="Button" href="/components/button" heightClassName="h-[260px]">
-              <ButtonCardPreview />
-            </ComponentCard>
-          </div>
+          <ComponentCard title="Button" href="/components/button" heightClassName="h-[260px]">
+            <ButtonCardPreview />
+          </ComponentCard>
 
           {/* Card 4: Palette (Medium) */}
-          <div className="mb-5 break-inside-avoid">
-            <ComponentCard title="Palette" href="/components/palette" heightClassName="h-[340px]">
-              <PaletteCardPreview />
-            </ComponentCard>
-          </div>
+          <ComponentCard title="Palette" href="/components/palette" heightClassName="h-[340px]">
+            <PaletteCardPreview />
+          </ComponentCard>
 
           {/* Card 5: Checklist (Tall) */}
-          <div className="mb-5 break-inside-avoid">
-            <ComponentCard
-              title="Checklist"
-              href="/components/checklist"
-              heightClassName="h-[420px]"
-            >
-              <ChecklistCardPreview />
-            </ComponentCard>
-          </div>
+          <ComponentCard title="Checklist" href="/components/checklist" heightClassName="h-[420px]">
+            <ChecklistCardPreview />
+          </ComponentCard>
 
           {/* Card 6: Seek (Compact) */}
-          <div className="mb-5 break-inside-avoid">
-            <ComponentCard title="Seek" href="/components/seek" heightClassName="h-[260px]">
-              <SeekCardPreview />
-            </ComponentCard>
-          </div>
+          <ComponentCard title="Seek" href="/components/seek" heightClassName="h-[260px]">
+            <SeekCardPreview />
+          </ComponentCard>
 
           {/* Card 7: Counter (Medium) */}
-          <div className="mb-5 break-inside-avoid">
-            <ComponentCard title="Counter" href="/components/counter" heightClassName="h-[320px]">
-              <CounterCardPreview />
-            </ComponentCard>
-          </div>
+          <ComponentCard title="Counter" href="/components/counter" heightClassName="h-[320px]">
+            <CounterCardPreview />
+          </ComponentCard>
 
-          {/* ── Column 2 Flow ── */}
           {/* Card 8: Toggle (Compact) */}
-          <div className="mb-5 break-inside-avoid">
-            <ComponentCard title="Toggle" href="/components/toggle" heightClassName="h-[260px]">
-              <ToggleCardPreview />
-            </ComponentCard>
-          </div>
+          <ComponentCard title="Toggle" href="/components/toggle" heightClassName="h-[260px]">
+            <ToggleCardPreview />
+          </ComponentCard>
 
           {/* Card 9: Heatmap (Tall) */}
-          <div className="mb-5 break-inside-avoid">
-            <ComponentCard title="Heatmap" href="/components/heatmap" heightClassName="h-[420px]">
-              <HeatmapCardPreview />
-            </ComponentCard>
-          </div>
+          <ComponentCard title="Heatmap" href="/components/heatmap" heightClassName="h-[420px]">
+            <HeatmapCardPreview />
+          </ComponentCard>
 
           {/* Card 10: Fluid Search (Compact) */}
-          <div className="mb-5 break-inside-avoid">
-            <ComponentCard
-              title="Fluid Search"
-              href="/components/fluid-search"
-              heightClassName="h-[260px]"
-            >
-              <FluidSearchCardPreview />
-            </ComponentCard>
-          </div>
+          <ComponentCard
+            title="Fluid Search"
+            href="/components/fluid-search"
+            heightClassName="h-[260px]"
+          >
+            <FluidSearchCardPreview />
+          </ComponentCard>
 
           {/* Card 11: Stack (Tall) */}
-          <div className="mb-5 break-inside-avoid">
-            <ComponentCard title="Stack" href="/components/stack" heightClassName="h-[440px]">
-              <StackCardPreview />
-            </ComponentCard>
-          </div>
+          <ComponentCard title="Stack" href="/components/stack" heightClassName="h-[440px]">
+            <StackCardPreview />
+          </ComponentCard>
 
           {/* Card 12: Label Input (Paired with Textarea) */}
-          <div className="mb-5 break-inside-avoid">
-            <ComponentCard
-              title="Label Input"
-              href="/components/label-input"
-              heightClassName="h-[300px]"
-            >
-              <LabelInputCardPreview />
-            </ComponentCard>
-          </div>
+          <ComponentCard
+            title="Label Input"
+            href="/components/label-input"
+            heightClassName="h-[300px]"
+          >
+            <LabelInputCardPreview />
+          </ComponentCard>
 
           {/* Card 13: Label Textarea (Kept directly next to Label Input) */}
-          <div className="mb-5 break-inside-avoid">
-            <ComponentCard
-              title="Label Textarea"
-              href="/components/label-textarea"
-              heightClassName="h-[320px]"
-            >
-              <LabelTextareaCardPreview />
-            </ComponentCard>
-          </div>
+          <ComponentCard
+            title="Label Textarea"
+            href="/components/label-textarea"
+            heightClassName="h-[320px]"
+          >
+            <LabelTextareaCardPreview />
+          </ComponentCard>
 
-          {/* ── Column 3 Flow ── */}
           {/* Card 14: Aspect Ratio (Tall - 420px un-squished height for 4:3, 1:1, 3:4 crops and bottom controls bar) */}
-          <div className="mb-5 break-inside-avoid">
-            <ComponentCard
-              title="Aspect Ratio"
-              href="/components/aspect-ratio"
-              heightClassName="h-[420px]"
-            >
-              <AspectRatioCardPreview />
-            </ComponentCard>
-          </div>
+          <ComponentCard
+            title="Aspect Ratio"
+            href="/components/aspect-ratio"
+            heightClassName="h-[420px]"
+          >
+            <AspectRatioCardPreview />
+          </ComponentCard>
 
           {/* Card 15: Select Bar (Medium - 360px un-squished height for all 3 docks) */}
-          <div className="mb-5 break-inside-avoid">
-            <ComponentCard
-              title="Select Bar"
-              href="/components/select-bar"
-              heightClassName="h-[360px]"
-            >
-              <SelectBarCardPreview />
-            </ComponentCard>
-          </div>
+          <ComponentCard
+            title="Select Bar"
+            href="/components/select-bar"
+            heightClassName="h-[360px]"
+          >
+            <SelectBarCardPreview />
+          </ComponentCard>
 
           {/* Card 16: Like (Medium/Square - Hero Micro-Interaction) */}
-          <div className="mb-5 break-inside-avoid">
-            <ComponentCard title="Like" href="/components/like" heightClassName="h-[350px]">
-              <LikeCardPreview />
-            </ComponentCard>
-          </div>
+          <ComponentCard title="Like" href="/components/like" heightClassName="h-[350px]">
+            <LikeCardPreview />
+          </ComponentCard>
 
-          {/* Card: Save (Medium/Square - Bookmark Micro-Interaction) */}
-          <div className="mb-5 break-inside-avoid">
-            <ComponentCard title="Save" href="/components/save" heightClassName="h-[350px]">
-              <SaveCardPreview />
-            </ComponentCard>
-          </div>
+          {/* Card 17: Save (Medium/Square - Bookmark Micro-Interaction) */}
+          <ComponentCard title="Save" href="/components/save" heightClassName="h-[350px]">
+            <SaveCardPreview />
+          </ComponentCard>
 
-          {/* Card 17: Create Menu (Tall) */}
-          <div className="mb-5 break-inside-avoid">
-            <ComponentCard
-              title="Create Menu"
-              href="/components/create-menu"
-              heightClassName="h-[420px]"
-            >
-              <CreateMenuCardPreview />
-            </ComponentCard>
-          </div>
+          {/* Card 18: Create Menu (Tall) */}
+          <ComponentCard
+            title="Create Menu"
+            href="/components/create-menu"
+            heightClassName="h-[420px]"
+          >
+            <CreateMenuCardPreview />
+          </ComponentCard>
 
-          {/* Card 18: Time Scrubber (Medium) */}
-          <div className="mb-5 break-inside-avoid">
-            <ComponentCard
-              title="Time Scrubber"
-              href="/components/time-scrubber"
-              heightClassName="h-[340px]"
-            >
-              <TimeScrubberCardPreview />
-            </ComponentCard>
-          </div>
+          {/* Card 19: Time Scrubber (Medium) */}
+          <ComponentCard
+            title="Time Scrubber"
+            href="/components/time-scrubber"
+            heightClassName="h-[340px]"
+          >
+            <TimeScrubberCardPreview />
+          </ComponentCard>
 
-          {/* Card 19: Wake Slider (Compact) */}
-          <div className="mb-5 break-inside-avoid">
-            <ComponentCard
-              title="Wake Slider"
-              href="/components/wake-slider"
-              heightClassName="h-[260px]"
-            >
-              <WakeSliderCardPreview />
-            </ComponentCard>
-          </div>
+          {/* Card 20: Wake Slider (Compact) */}
+          <ComponentCard
+            title="Wake Slider"
+            href="/components/wake-slider"
+            heightClassName="h-[260px]"
+          >
+            <WakeSliderCardPreview />
+          </ComponentCard>
         </div>
       </main>
 
