@@ -4,6 +4,7 @@ import React, { useEffect, useId, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion, type Variants } from "framer-motion";
 import { FolderItem, FolderTray } from "@/components/ui/folder-tray";
 import { SelectBar } from "@/components/ui/select-bar";
+import { useTheme } from "@/components/providers/theme-provider";
 import { CircleHalfIcon, FileTextIcon, PaletteIcon, XIcon } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 
@@ -234,11 +235,13 @@ export const WORKSPACE_FOLDERS: FolderItem<WorkspaceData>[] = [
 
 export function FolderTrayPreview({
   showControls = true,
-  theme = "auto",
+  theme: themeProp,
 }: {
   showControls?: boolean;
   theme?: "light" | "dark" | "auto";
 }) {
+  const { theme: appTheme } = useTheme();
+  const theme = themeProp ?? appTheme;
   const [folders] = useState<FolderItem<WorkspaceData>[]>(WORKSPACE_FOLDERS);
   const [variant, setVariant] = useState<"color" | "original">("original");
   const [detailFolder, setDetailFolder] = useState<FolderItem<WorkspaceData> | null>(null);

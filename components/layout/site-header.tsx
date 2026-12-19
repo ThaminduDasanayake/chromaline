@@ -41,7 +41,13 @@ export function SiteHeader({ breadcrumb, className = "" }: SiteHeaderProps) {
         <ThemeToggle />
 
         <Button href="https://github.com/ThaminduDasanayake/chromaline" target="_blank" size="sm">
-          <Image src="/github.svg" alt="GitHub" width={14} height={14} className="h-3.5 w-3.5" />
+          <Image
+            src="/github.svg"
+            alt="GitHub"
+            width={14}
+            height={14}
+            className="h-3.5 w-3.5 invert dark:invert-0"
+          />
           <span>GitHub</span>
         </Button>
       </div>

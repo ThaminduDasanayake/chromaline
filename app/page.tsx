@@ -12,6 +12,8 @@ import {
   LabelInputCardPreview,
   LabelTextareaCardPreview,
   AspectRatioCardPreview,
+  ImageAccordionCardPreview,
+  CarouselCardPreview,
   CounterCardPreview,
   WakeSliderCardPreview,
   PaletteCardPreview,
@@ -24,7 +26,167 @@ import {
   SaveCardPreview,
 } from "@/components/showcase";
 
+type CardHeight = 260 | 300 | 320 | 340 | 350 | 360 | 420 | 440;
+
+interface ComponentCardConfig {
+  title: string;
+  href: string;
+  height: CardHeight;
+  preview: React.ReactNode;
+}
+
+const HEIGHT_CLASSES: Record<CardHeight, string> = {
+  260: "h-[260px]",
+  300: "h-[300px]",
+  320: "h-[320px]",
+  340: "h-[340px]",
+  350: "h-[350px]",
+  360: "h-[360px]",
+  420: "h-[420px]",
+  440: "h-[440px]",
+};
+
+// Source order maps left-to-right across the columns. Each card's row span
+// includes its 20px bottom gap, so cards stack tightly in a masonry pattern.
+const ROW_UNIT_PX = 10;
+const CARD_GAP_PX = 20;
+
 export default function ChromalineHomePage() {
+  const cards: ComponentCardConfig[] = [
+    {
+      title: "Folder Tray",
+      href: "/components/folder-tray",
+      height: 440,
+      preview: <FolderTrayPreview showControls={false} />,
+    },
+    {
+      title: "Folder",
+      href: "/components/folder",
+      height: 340,
+      preview: <FolderCardPreview />,
+    },
+    {
+      title: "Button",
+      href: "/components/button",
+      height: 260,
+      preview: <ButtonCardPreview />,
+    },
+    {
+      title: "Palette",
+      href: "/components/palette",
+      height: 340,
+      preview: <PaletteCardPreview />,
+    },
+    {
+      title: "Checklist",
+      href: "/components/checklist",
+      height: 420,
+      preview: <ChecklistCardPreview />,
+    },
+    {
+      title: "Seek",
+      href: "/components/seek",
+      height: 260,
+      preview: <SeekCardPreview />,
+    },
+    {
+      title: "Counter",
+      href: "/components/counter",
+      height: 320,
+      preview: <CounterCardPreview />,
+    },
+    {
+      title: "Toggle",
+      href: "/components/toggle",
+      height: 260,
+      preview: <ToggleCardPreview />,
+    },
+    {
+      title: "Heatmap",
+      href: "/components/heatmap",
+      height: 420,
+      preview: <HeatmapCardPreview />,
+    },
+    {
+      title: "Fluid Search",
+      href: "/components/fluid-search",
+      height: 260,
+      preview: <FluidSearchCardPreview />,
+    },
+    {
+      title: "Stack",
+      href: "/components/stack",
+      height: 440,
+      preview: <StackCardPreview />,
+    },
+    {
+      title: "Label Input",
+      href: "/components/label-input",
+      height: 300,
+      preview: <LabelInputCardPreview />,
+    },
+    {
+      title: "Label Textarea",
+      href: "/components/label-textarea",
+      height: 320,
+      preview: <LabelTextareaCardPreview />,
+    },
+    {
+      title: "Aspect Ratio",
+      href: "/components/aspect-ratio",
+      height: 420,
+      preview: <AspectRatioCardPreview />,
+    },
+    {
+      title: "Image Accordion",
+      href: "/components/image-accordion",
+      height: 420,
+      preview: <ImageAccordionCardPreview />,
+    },
+    {
+      title: "Carousel",
+      href: "/components/carousel",
+      height: 420,
+      preview: <CarouselCardPreview />,
+    },
+    {
+      title: "Select Bar",
+      href: "/components/select-bar",
+      height: 360,
+      preview: <SelectBarCardPreview />,
+    },
+    {
+      title: "Like",
+      href: "/components/like",
+      height: 350,
+      preview: <LikeCardPreview />,
+    },
+    {
+      title: "Save",
+      href: "/components/save",
+      height: 350,
+      preview: <SaveCardPreview />,
+    },
+    {
+      title: "Create Menu",
+      href: "/components/create-menu",
+      height: 420,
+      preview: <CreateMenuCardPreview />,
+    },
+    {
+      title: "Time Scrubber",
+      href: "/components/time-scrubber",
+      height: 340,
+      preview: <TimeScrubberCardPreview />,
+    },
+    {
+      title: "Wake Slider",
+      href: "/components/wake-slider",
+      height: 260,
+      preview: <WakeSliderCardPreview />,
+    },
+  ];
+
   return (
     <div className="flex min-h-screen flex-col bg-[#ffffff] font-sans text-[#17181a] transition-colors duration-200 selection:bg-slate-200 dark:bg-[#0a0a0a] dark:text-zinc-100 dark:selection:bg-zinc-800">
       {/* Top Minimal Navbar */}
@@ -43,190 +205,21 @@ export default function ChromalineHomePage() {
           </p>
         </div>
 
-        {/* 3-Column Borderless Masonry Grid with Dynamic Non-Uniform Preview Shapes */}
-        <div className="columns-1 gap-5 [column-fill:_balance] md:columns-2 lg:columns-3">
-          {/* ── Column 1 Flow ── */}
-          {/* Card 1: Folder Tray (Tall) */}
-          <div className="mb-5 break-inside-avoid">
+        {/* Row-Major Interlocking Masonry Grid */}
+        <div className="masonry-grid">
+          {cards.map((card) => (
             <ComponentCard
-              title="Folder Tray"
-              href="/components/folder-tray"
-              heightClassName="h-[440px]"
+              key={card.href}
+              title={card.title}
+              href={card.href}
+              heightClassName={HEIGHT_CLASSES[card.height]}
+              style={{
+                gridRow: `span ${(card.height + CARD_GAP_PX) / ROW_UNIT_PX}`,
+              }}
             >
-              <FolderTrayPreview showControls={false} />
+              {card.preview}
             </ComponentCard>
-          </div>
-
-          {/* Card 2: Button (Compact) */}
-          <div className="mb-5 break-inside-avoid">
-            <ComponentCard title="Button" href="/components/button" heightClassName="h-[260px]">
-              <ButtonCardPreview />
-            </ComponentCard>
-          </div>
-
-          {/* Card 3: Palette (Medium) */}
-          <div className="mb-5 break-inside-avoid">
-            <ComponentCard title="Palette" href="/components/palette" heightClassName="h-[340px]">
-              <PaletteCardPreview />
-            </ComponentCard>
-          </div>
-
-          {/* Card 4: Checklist (Tall) */}
-          <div className="mb-5 break-inside-avoid">
-            <ComponentCard
-              title="Checklist"
-              href="/components/checklist"
-              heightClassName="h-[420px]"
-            >
-              <ChecklistCardPreview />
-            </ComponentCard>
-          </div>
-
-          {/* Card 5: Seek (Compact) */}
-          <div className="mb-5 break-inside-avoid">
-            <ComponentCard title="Seek" href="/components/seek" heightClassName="h-[260px]">
-              <SeekCardPreview />
-            </ComponentCard>
-          </div>
-
-          {/* Card 6: Counter (Medium) */}
-          <div className="mb-5 break-inside-avoid">
-            <ComponentCard title="Counter" href="/components/counter" heightClassName="h-[320px]">
-              <CounterCardPreview />
-            </ComponentCard>
-          </div>
-
-          {/* ── Column 2 Flow ── */}
-          {/* Card 7: Folder (Medium) */}
-          <div className="mb-5 break-inside-avoid">
-            <ComponentCard title="Folder" href="/components/folder" heightClassName="h-[340px]">
-              <FolderCardPreview />
-            </ComponentCard>
-          </div>
-
-          {/* Card 8: Toggle (Compact) */}
-          <div className="mb-5 break-inside-avoid">
-            <ComponentCard title="Toggle" href="/components/toggle" heightClassName="h-[260px]">
-              <ToggleCardPreview />
-            </ComponentCard>
-          </div>
-
-          {/* Card 9: Heatmap (Tall) */}
-          <div className="mb-5 break-inside-avoid">
-            <ComponentCard title="Heatmap" href="/components/heatmap" heightClassName="h-[420px]">
-              <HeatmapCardPreview />
-            </ComponentCard>
-          </div>
-
-          {/* Card 10: Fluid Search (Compact) */}
-          <div className="mb-5 break-inside-avoid">
-            <ComponentCard
-              title="Fluid Search"
-              href="/components/fluid-search"
-              heightClassName="h-[260px]"
-            >
-              <FluidSearchCardPreview />
-            </ComponentCard>
-          </div>
-
-          {/* Card 11: Stack (Tall) */}
-          <div className="mb-5 break-inside-avoid">
-            <ComponentCard title="Stack" href="/components/stack" heightClassName="h-[440px]">
-              <StackCardPreview />
-            </ComponentCard>
-          </div>
-
-          {/* Card 12: Label Input (Paired with Textarea) */}
-          <div className="mb-5 break-inside-avoid">
-            <ComponentCard
-              title="Label Input"
-              href="/components/label-input"
-              heightClassName="h-[300px]"
-            >
-              <LabelInputCardPreview />
-            </ComponentCard>
-          </div>
-
-          {/* Card 13: Label Textarea (Kept directly next to Label Input) */}
-          <div className="mb-5 break-inside-avoid">
-            <ComponentCard
-              title="Label Textarea"
-              href="/components/label-textarea"
-              heightClassName="h-[320px]"
-            >
-              <LabelTextareaCardPreview />
-            </ComponentCard>
-          </div>
-
-          {/* ── Column 3 Flow ── */}
-          {/* Card 14: Aspect Ratio (Tall - 420px un-squished height for 4:3, 1:1, 3:4 crops and bottom controls bar) */}
-          <div className="mb-5 break-inside-avoid">
-            <ComponentCard
-              title="Aspect Ratio"
-              href="/components/aspect-ratio"
-              heightClassName="h-[420px]"
-            >
-              <AspectRatioCardPreview />
-            </ComponentCard>
-          </div>
-
-          {/* Card 15: Select Bar (Medium - 360px un-squished height for all 3 docks) */}
-          <div className="mb-5 break-inside-avoid">
-            <ComponentCard
-              title="Select Bar"
-              href="/components/select-bar"
-              heightClassName="h-[360px]"
-            >
-              <SelectBarCardPreview />
-            </ComponentCard>
-          </div>
-
-          {/* Card 16: Like (Medium/Square - Hero Micro-Interaction) */}
-          <div className="mb-5 break-inside-avoid">
-            <ComponentCard title="Like" href="/components/like" heightClassName="h-[350px]">
-              <LikeCardPreview />
-            </ComponentCard>
-          </div>
-
-          {/* Card: Save (Medium/Square - Bookmark Micro-Interaction) */}
-          <div className="mb-5 break-inside-avoid">
-            <ComponentCard title="Save" href="/components/save" heightClassName="h-[350px]">
-              <SaveCardPreview />
-            </ComponentCard>
-          </div>
-
-          {/* Card 17: Create Menu (Tall) */}
-          <div className="mb-5 break-inside-avoid">
-            <ComponentCard
-              title="Create Menu"
-              href="/components/create-menu"
-              heightClassName="h-[420px]"
-            >
-              <CreateMenuCardPreview />
-            </ComponentCard>
-          </div>
-
-          {/* Card 18: Time Scrubber (Medium) */}
-          <div className="mb-5 break-inside-avoid">
-            <ComponentCard
-              title="Time Scrubber"
-              href="/components/time-scrubber"
-              heightClassName="h-[340px]"
-            >
-              <TimeScrubberCardPreview />
-            </ComponentCard>
-          </div>
-
-          {/* Card 19: Wake Slider (Compact) */}
-          <div className="mb-5 break-inside-avoid">
-            <ComponentCard
-              title="Wake Slider"
-              href="/components/wake-slider"
-              heightClassName="h-[260px]"
-            >
-              <WakeSliderCardPreview />
-            </ComponentCard>
-          </div>
+          ))}
         </div>
       </main>
 

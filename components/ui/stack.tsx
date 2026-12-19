@@ -117,11 +117,11 @@ const BELOW = Math.max(CARD_H / 2, EXT_Y + DROP) + JIT;
 const STAGE_H = Math.ceil(ABOVE + BELOW);
 
 const DEFAULT_PHOTOS = [
-  "/lab/stack-thermal-cobalt.jpg",
-  "/lab/stack-thermal-coral.jpg",
-  "/lab/stack-thermal-lavender.jpg",
-  "/lab/stack-thermal-mustard.jpg",
-  "/lab/stack-thermal-sage.jpg",
+  "/lab/lotus.jpg",
+  "/lab/passionflower.jpg",
+  "/lab/waterfall.jpg",
+  "/lab/tea-hills.jpg",
+  "/lab/sigiriya.jpg",
 ];
 
 const VIEW_H = STAGE_H - 24;
@@ -281,6 +281,21 @@ export function Stack({
     const down = (e: PointerEvent) => {
       if (!e.isTrusted) return;
       if (flyer.current?.contains(e.target as Node)) return;
+      // Dismissing the view should not also activate a card link behind it.
+      const cleanup = () => {
+        document.removeEventListener("click", swallow, true);
+        window.removeEventListener("pointerup", release, true);
+        window.removeEventListener("pointercancel", release, true);
+      };
+      const release = () => window.setTimeout(cleanup, 0);
+      const swallow = (ev: MouseEvent) => {
+        ev.stopPropagation();
+        cleanup();
+      };
+      document.addEventListener("click", swallow, true);
+      window.addEventListener("pointerup", release, true);
+      window.addEventListener("pointercancel", release, true);
+      window.setTimeout(cleanup, 2000);
       close();
     };
     const key = (e: KeyboardEvent) => {
@@ -315,6 +330,7 @@ export function Stack({
   return (
     <div
       ref={root}
+      data-interactive
       data-theme={theme || undefined}
       className={cn("pointer-events-none relative select-none", className)}
       data-viewing={view ? "" : undefined}
