@@ -282,12 +282,20 @@ export function Stack({
       if (!e.isTrusted) return;
       if (flyer.current?.contains(e.target as Node)) return;
       // Dismissing the view should not also activate a card link behind it.
+      const cleanup = () => {
+        document.removeEventListener("click", swallow, true);
+        window.removeEventListener("pointerup", release, true);
+        window.removeEventListener("pointercancel", release, true);
+      };
+      const release = () => window.setTimeout(cleanup, 0);
       const swallow = (ev: MouseEvent) => {
         ev.stopPropagation();
-        document.removeEventListener("click", swallow, true);
+        cleanup();
       };
       document.addEventListener("click", swallow, true);
-      window.setTimeout(() => document.removeEventListener("click", swallow, true), 1000);
+      window.addEventListener("pointerup", release, true);
+      window.addEventListener("pointercancel", release, true);
+      window.setTimeout(cleanup, 2000);
       close();
     };
     const key = (e: KeyboardEvent) => {
