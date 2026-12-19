@@ -281,6 +281,13 @@ export function Stack({
     const down = (e: PointerEvent) => {
       if (!e.isTrusted) return;
       if (flyer.current?.contains(e.target as Node)) return;
+      // Dismissing the view should not also activate a card link behind it.
+      const swallow = (ev: MouseEvent) => {
+        ev.stopPropagation();
+        document.removeEventListener("click", swallow, true);
+      };
+      document.addEventListener("click", swallow, true);
+      window.setTimeout(() => document.removeEventListener("click", swallow, true), 1000);
       close();
     };
     const key = (e: KeyboardEvent) => {
@@ -315,6 +322,7 @@ export function Stack({
   return (
     <div
       ref={root}
+      data-interactive
       data-theme={theme || undefined}
       className={cn("pointer-events-none relative select-none", className)}
       data-viewing={view ? "" : undefined}
