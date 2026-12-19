@@ -127,7 +127,7 @@ export default function ImageAccordionPage() {
     >
       {/* 1. Preview */}
       <ComponentPreview
-        canvasClassName="min-h-[420px] p-6 sm:p-10"
+        canvasClassName="min-h-[420px] overflow-x-auto p-2 sm:p-10"
         controls={
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             <div className="flex items-center justify-between gap-4">

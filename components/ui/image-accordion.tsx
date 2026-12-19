@@ -80,11 +80,11 @@ const stillness = () =>
   !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
 const DEFAULT_PHOTOS = [
-  "/lab/stack-psychedelic-1.jpg",
-  "/lab/stack-psychedelic-2.jpg",
-  "/lab/stack-psychedelic-3.jpg",
-  "/lab/stack-psychedelic-4.jpg",
-  "/lab/stack-psychedelic-5.jpg",
+  "/lab/lotus.jpg",
+  "/lab/passionflower.jpg",
+  "/lab/waterfall.jpg",
+  "/lab/tea-hills.jpg",
+  "/lab/sigiriya.jpg",
 ];
 
 const MAX_PICTURES = 5;
