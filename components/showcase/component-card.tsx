@@ -13,6 +13,7 @@ export interface ComponentCardProps {
   previewClassName?: string;
   heightClassName?: string;
   className?: string;
+  style?: React.CSSProperties;
 }
 
 export function ComponentCard({
@@ -22,6 +23,7 @@ export function ComponentCard({
   previewClassName = "relative flex w-full flex-col items-center justify-center overflow-hidden p-6",
   heightClassName = "h-[320px]",
   className = "",
+  style,
 }: ComponentCardProps) {
   const router = useRouter();
 
@@ -45,7 +47,7 @@ export function ComponentCard({
         "bench-card group relative flex w-full cursor-pointer flex-col overflow-hidden rounded-[28px] border-0 transition-all duration-200 hover:scale-[1.01] active:scale-[0.99]",
         className
       )}
-      style={{ background: "rgba(var(--ink-rgb), var(--wash))" }}
+      style={{ background: "rgba(var(--ink-rgb), var(--wash))", ...style }}
     >
       {/* Component Preview Canvas */}
       <div className={cn(previewClassName, heightClassName)}>{children}</div>
