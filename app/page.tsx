@@ -13,6 +13,7 @@ import {
   LabelTextareaCardPreview,
   AspectRatioCardPreview,
   ImageAccordionCardPreview,
+  CarouselCardPreview,
   CounterCardPreview,
   WakeSliderCardPreview,
   PaletteCardPreview,
@@ -141,6 +142,12 @@ export default function ChromalineHomePage() {
       href: "/components/image-accordion",
       height: 420,
       preview: <ImageAccordionCardPreview />,
+    },
+    {
+      title: "Carousel",
+      href: "/components/carousel",
+      height: 420,
+      preview: <CarouselCardPreview />,
     },
     {
       title: "Select Bar",

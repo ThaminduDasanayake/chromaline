@@ -11,7 +11,7 @@ The library includes:
 - **Button** — tactile 3D push button with spring press kinematics and multiple variants
 - **Select Bar**, **Toggle**, **Like**, **Checklist**, **Save**, **Stack**
 - **Seek**, **Time Scrubber**, **Wake Slider**, **Counter**
-- **Palette**, **Heatmap**, **Fluid Search**, **Label Input**, **Label Textarea**, **Create Menu**, **Aspect Ratio**, **Image Accordion**, **Copy Button**
+- **Palette**, **Heatmap**, **Fluid Search**, **Label Input**, **Label Textarea**, **Create Menu**, **Aspect Ratio**, **Image Accordion**, **Carousel**, **Copy Button**
 
 Browse all components and their props at `/` or on the individual `/components/[name]` pages.
 

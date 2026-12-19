@@ -1012,6 +1012,17 @@ input[type="reset"] {
   }
 }
 
+/* Carousel drift */
+@keyframes car-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(0, calc(var(--lift, 0px) * -1), 0) rotate(var(--sway, 0deg));
+  }
+}
+
 /* Bencho-style Borderless Showcase Card */
 .bench-card {
   cursor: pointer;

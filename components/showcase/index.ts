@@ -28,3 +28,4 @@ export { StackCardPreview } from "./stack-card-preview";
 export { LikeCardPreview } from "./like-card-preview";
 export { SaveCardPreview } from "./save-card-preview";
 export { ImageAccordionCardPreview } from "./image-accordion-card-preview";
+export { CarouselCardPreview } from "./carousel-card-preview";

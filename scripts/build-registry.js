@@ -24,6 +24,7 @@ function buildRegistry() {
   const stackPath = path.join(__dirname, "../components/ui/stack.tsx");
   const likePath = path.join(__dirname, "../components/ui/like.tsx");
   const imageAccordionPath = path.join(__dirname, "../components/ui/image-accordion.tsx");
+  const carouselPath = path.join(__dirname, "../components/ui/carousel.tsx");
 
   if (!fs.existsSync(trayPath)) {
     console.error("Component not found:", trayPath);
@@ -73,6 +74,7 @@ function buildRegistry() {
   const imageAccordionContent = fs.existsSync(imageAccordionPath)
     ? fs.readFileSync(imageAccordionPath, "utf8")
     : "";
+  const carouselContent = fs.existsSync(carouselPath) ? fs.readFileSync(carouselPath, "utf8") : "";
 
   // Chromaline centralized semantic tokens for shadcn CLI auto-injection
   const chromaCssVars = {
@@ -664,6 +666,37 @@ function buildRegistry() {
     ],
   };
 
+  // 21. Carousel
+  const carouselCss = {
+    "@keyframes car-drift": {
+      "0%, 100%": { transform: "translate3d(0, 0, 0) rotate(0deg)" },
+      "50%": {
+        transform: "translate3d(0, calc(var(--lift, 0px) * -1), 0) rotate(var(--sway, 0deg))",
+      },
+    },
+  };
+
+  const carouselRegistryItem = {
+    $schema: "https://ui.shadcn.com/schema/registry-item.json",
+    name: "carousel",
+    type: "registry:ui",
+    title: "Carousel",
+    description:
+      "An endless ring of portrait cards that drift at rest, give under the pointer, and can be swiped or flicked round.",
+    dependencies: ["clsx", "tailwind-merge"],
+    devDependencies: [],
+    registryDependencies: [],
+    files: [
+      {
+        path: "components/ui/carousel.tsx",
+        content: carouselContent,
+        type: "registry:ui",
+        target: "components/ui/carousel.tsx",
+      },
+    ],
+    css: carouselCss,
+  };
+
   const outDir = path.join(__dirname, "../public/r");
   fs.mkdirSync(outDir, { recursive: true });
 
@@ -689,6 +722,7 @@ function buildRegistry() {
     stackRegistryItem,
     likeRegistryItem,
     imageAccordionRegistryItem,
+    carouselRegistryItem,
   ];
 
   for (const item of allRegistryItems) {
@@ -755,6 +789,10 @@ function buildRegistry() {
   fs.writeFileSync(
     path.join(outDir, "image-accordion.json"),
     JSON.stringify(imageAccordionRegistryItem, null, 2)
+  );
+  fs.writeFileSync(
+    path.join(outDir, "carousel.json"),
+    JSON.stringify(carouselRegistryItem, null, 2)
   );
 
   const indexRegistry = {
@@ -1091,6 +1129,21 @@ function buildRegistry() {
           },
         ],
       },
+      {
+        name: "carousel",
+        type: "registry:ui",
+        title: "Carousel",
+        description:
+          "An endless ring of portrait cards that drift at rest, give under the pointer, and can be swiped or flicked round.",
+        dependencies: ["clsx", "tailwind-merge"],
+        files: [
+          {
+            path: "components/ui/carousel.tsx",
+            type: "registry:ui",
+            target: "components/ui/carousel.tsx",
+          },
+        ],
+      },
     ],
   };
 
@@ -1101,6 +1154,9 @@ function buildRegistry() {
     }
     if (item.name === "label-textarea") {
       item.css = labelTextareaRegistryItem.css;
+    }
+    if (item.name === "carousel") {
+      item.css = carouselRegistryItem.css;
     }
   }
 
