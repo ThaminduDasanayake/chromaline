@@ -1,5 +1,7 @@
 <p align="center">
-  <img src="./assets/readme/brand.svg" alt="Chromaline" width="340" />
+  <a href="https://chromaline.vercel.app/">
+    <img src="./assets/readme/brand.svg" alt="Chromaline" width="340" />
+  </a>
 </p>
 
 <p align="center">
@@ -8,6 +10,7 @@
 </p>
 
 <p align="center">
+  <a href="https://chromaline.vercel.app/">Live showcase</a> ·
   <a href="#take-a-component">Take a component</a> ·
   <a href="#the-shelf">The shelf</a> ·
   <a href="#see-them-all">See them all</a>
@@ -15,7 +18,7 @@
 
 ---
 
-![Chromaline component showcase](./assets/readme/hero.png)
+[![Chromaline component showcase](./assets/readme/hero.png)](https://chromaline.vercel.app/)
 
 Chromaline is a collection of interactive React components with live documentation pages. Each component is drawn with vector line art, tuned with pointer and spring physics, themeable with CSS variables, and installable into another project through the shadcn registry.
 
@@ -24,7 +27,7 @@ Chromaline is a collection of interactive React components with live documentati
 Components are distributed through the shadcn registry. One command adds a component with its source, dependencies, and the CSS variables it reads (prefixed `--chroma-`, so your theme is untouched; dark mode follows `.dark`):
 
 ```bash
-pnpm dlx shadcn@latest add http://localhost:3000/r/folder-tray.json
+pnpm dlx shadcn@latest add https://chromaline.vercel.app/r/folder-tray.json
 ```
 
 The full list is [`/r/index.json`](./public/r/index.json), and each component's documentation page has its own command.
@@ -79,12 +82,9 @@ Browse every component and its props at `/` or under `/components/[name]`.
 
 ## See them all
 
-```bash
-pnpm install
-pnpm dev
-```
+Browse every component and its props in the live showcase:
 
-Open [http://localhost:3000](http://localhost:3000) to view the showcase.
+[chromaline.vercel.app](https://chromaline.vercel.app/)
 
 ## Author
 
