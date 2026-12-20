@@ -1,6 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
+import { HeatWord } from "@/components/ui/heat-word";
 import { Wordmark } from "./brand";
 
 export function SiteFooter({ className = "" }: { className?: string }) {
@@ -38,6 +39,19 @@ export function SiteFooter({ className = "" }: { className?: string }) {
           </span>
           <span>© 2026</span>
         </div>
+      </div>
+
+      <div className="w-full overflow-hidden px-2 pb-2 sm:px-4 sm:pb-3">
+        <HeatWord
+          word="Chromaline"
+          shape="Word"
+          fluid
+          bare
+          width={1600}
+          height={300}
+          area={70}
+          soft={45}
+        />
       </div>
     </footer>
   );

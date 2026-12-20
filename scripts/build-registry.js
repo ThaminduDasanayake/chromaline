@@ -25,6 +25,7 @@ function buildRegistry() {
   const likePath = path.join(__dirname, "../components/ui/like.tsx");
   const imageAccordionPath = path.join(__dirname, "../components/ui/image-accordion.tsx");
   const carouselPath = path.join(__dirname, "../components/ui/carousel.tsx");
+  const heatWordPath = path.join(__dirname, "../components/ui/heat-word.tsx");
 
   if (!fs.existsSync(trayPath)) {
     console.error("Component not found:", trayPath);
@@ -75,6 +76,7 @@ function buildRegistry() {
     ? fs.readFileSync(imageAccordionPath, "utf8")
     : "";
   const carouselContent = fs.existsSync(carouselPath) ? fs.readFileSync(carouselPath, "utf8") : "";
+  const heatWordContent = fs.existsSync(heatWordPath) ? fs.readFileSync(heatWordPath, "utf8") : "";
 
   // Chromaline centralized semantic tokens for shadcn CLI auto-injection
   const chromaCssVars = {
@@ -697,6 +699,27 @@ function buildRegistry() {
     css: carouselCss,
   };
 
+  // 22. Heat Word
+  const heatWordRegistryItem = {
+    $schema: "https://ui.shadcn.com/schema/registry-item.json",
+    name: "heat-word",
+    type: "registry:ui",
+    title: "Heat Word",
+    description:
+      "A dull grey word that turns into a heat map of its own shape under the cursor, then cycles through dots, an asterisk and the word on press.",
+    dependencies: [],
+    devDependencies: [],
+    registryDependencies: [],
+    files: [
+      {
+        path: "components/ui/heat-word.tsx",
+        content: heatWordContent,
+        type: "registry:ui",
+        target: "components/ui/heat-word.tsx",
+      },
+    ],
+  };
+
   const outDir = path.join(__dirname, "../public/r");
   fs.mkdirSync(outDir, { recursive: true });
 
@@ -723,6 +746,7 @@ function buildRegistry() {
     likeRegistryItem,
     imageAccordionRegistryItem,
     carouselRegistryItem,
+    heatWordRegistryItem,
   ];
 
   for (const item of allRegistryItems) {
@@ -793,6 +817,10 @@ function buildRegistry() {
   fs.writeFileSync(
     path.join(outDir, "carousel.json"),
     JSON.stringify(carouselRegistryItem, null, 2)
+  );
+  fs.writeFileSync(
+    path.join(outDir, "heat-word.json"),
+    JSON.stringify(heatWordRegistryItem, null, 2)
   );
 
   const indexRegistry = {
@@ -1141,6 +1169,21 @@ function buildRegistry() {
             path: "components/ui/carousel.tsx",
             type: "registry:ui",
             target: "components/ui/carousel.tsx",
+          },
+        ],
+      },
+      {
+        name: "heat-word",
+        type: "registry:ui",
+        title: "Heat Word",
+        description:
+          "A dull grey word that turns into a heat map of its own shape under the cursor, then cycles through dots, an asterisk and the word on press.",
+        dependencies: [],
+        files: [
+          {
+            path: "components/ui/heat-word.tsx",
+            type: "registry:ui",
+            target: "components/ui/heat-word.tsx",
           },
         ],
       },

@@ -1,114 +1,91 @@
-# Chromaline
+<p align="center">
+  <a href="https://chromaline.vercel.app/">
+    <img src="./assets/readme/brand.svg" alt="Chromaline" width="340" />
+  </a>
+</p>
 
-Chromaline is a collection of tactile, line-art React components and isometric vector figures with customizable colorways. Each component ships with an interactive documentation page and can be installed directly into another project through the shadcn registry.
+<p align="center">
+  Tactile line-art components and isometric vector figures for React.<br />
+  <strong>23 components</strong> · React 19 · Tailwind CSS v4 · shadcn registry
+</p>
 
-## Components
+<p align="center">
+  <a href="https://chromaline.vercel.app/">Live showcase</a> ·
+  <a href="#take-a-component">Take a component</a> ·
+  <a href="#the-shelf">The shelf</a> ·
+  <a href="#see-them-all">See them all</a>
+</p>
 
-The library includes:
+---
 
-- **Folder Tray** — interactive 3D isometric folder tray with spring physics, active-folder captions, link support, and a detail dialog
-- **Folder** — standalone 2D vector folder card with customizable tabs, colors, labels, and optional link/button behavior
-- **Button** — tactile 3D push button with spring press kinematics and multiple variants
-- **Select Bar**, **Toggle**, **Like**, **Checklist**, **Save**, **Stack**
-- **Seek**, **Time Scrubber**, **Wake Slider**, **Counter**
-- **Palette**, **Heatmap**, **Fluid Search**, **Label Input**, **Label Textarea**, **Create Menu**, **Aspect Ratio**, **Image Accordion**, **Carousel**, **Copy Button**
+[![Chromaline component showcase](./assets/readme/hero.png)](https://chromaline.vercel.app/)
 
-Browse all components and their props at `/` or on the individual `/components/[name]` pages.
+Chromaline is a collection of interactive React components with live documentation pages. Each component is drawn with vector line art, tuned with pointer and spring physics, themeable with CSS variables, and installable into another project through the shadcn registry.
 
-## Tech Stack
+## Take a component
 
-- [Next.js 16](https://nextjs.org) App Router with React 19
-- [Tailwind CSS v4](https://tailwindcss.com)
-- [Framer Motion](https://motion.dev)
-- [Hairline](https://github.com/lucasmarkes/hairline) for the folder tray riffle physics
-- [shadcn registry](https://ui.shadcn.com/docs/registry) format for component distribution
-- TypeScript, ESLint, and Prettier
-
-## Getting Started
-
-```bash
-pnpm install
-pnpm dev
-```
-
-Open [http://localhost:3000](http://localhost:3000) to view the component showcase.
-
-The dev script runs `next dev --webpack`. The production build uses the same webpack pipeline.
-
-## Scripts
-
-| Command               | Description                                                             |
-| --------------------- | ----------------------------------------------------------------------- |
-| `pnpm dev`            | Start the development server                                            |
-| `pnpm build`          | Rebuild the component registry, then create a production build          |
-| `pnpm build:registry` | Regenerate `public/r/*.json` and `registry.json` from `components/ui/*` |
-| `pnpm start`          | Start the production server                                             |
-| `pnpm lint`           | Run ESLint                                                              |
-| `pnpm lint:fix`       | Run ESLint and fix issues                                               |
-| `pnpm typecheck`      | Run the TypeScript compiler in `--noEmit` mode                          |
-| `pnpm format`         | Format the repository with Prettier                                     |
-| `pnpm format:check`   | Check formatting without writing changes                                |
-
-`pnpm build` runs `node scripts/build-registry.js` before `next build`. That script reads the component source files and rewrites the generated registry output, so expect `public/r/*.json` and `registry.json` to change when component source changes.
-
-## Registry
-
-Generated registry items are stored in `public/r/` and served at:
-
-- `/r/index.json` — registry index
-- `/r/[name].json` — individual registry item (for example `/r/folder-tray.json`)
-
-Install a component into another project with the shadcn CLI:
+Components are distributed through the shadcn registry. One command adds a component with its source, dependencies, and the CSS variables it reads (prefixed `--chroma-`, so your theme is untouched; dark mode follows `.dark`):
 
 ```bash
-pnpm dlx shadcn@latest add http://localhost:3000/r/folder-tray.json
+pnpm dlx shadcn@latest add https://chromaline.vercel.app/r/folder-tray.json
 ```
 
-Replace the host with your deployed domain when installing from production. Registry items include their component source, dependencies, and Chromaline CSS variables for shadcn auto-injection.
+The full list is [`/r/index.json`](./public/r/index.json), and each component's documentation page has its own command.
 
-## Theming
+- **Props are the knobs.** Set them in the showcase, then pass the same values in your app. Every prop is optional.
+- **By hand.** Each component is a single file in `components/ui/`. Copy the one you want and install the dependencies it imports.
+- **Using an agent?** Paste the component's install command into your assistant.
 
-The site supports light and dark mode through `components/providers/theme-provider.tsx`.
+## The shelf
 
-- Unset preference follows the operating system color scheme.
-- User selections are saved to `localStorage` and synchronized to a cookie.
-- The root layout reads the cookie server-side and sets the theme class before paint, avoiding a light-mode flash on reload.
-- Components can also be scoped to a local theme with `data-theme="light"` or `data-theme="dark"`.
+### Press
 
-## Project Structure
+- **Button** — a tactile 3D push button with spring press kinematics and multiple variants.
+- **Toggle** — a switch whose droplet stretches as it slides across the track.
+- **Like** — press the heart and it bursts while the count rolls up a digit.
+- **Save** — a bookmark that blooms, bursts and rolls the count.
+- **Checklist** — ticking rows that draw their checkmarks and strike through.
+- **Folder Tray** — an isometric tray of folders with spring riffle physics and active-folder captions.
+- **Folder** — a vector folder card with customizable tabs, colors, labels and links.
+- **Counter** — a rolling number with plus/minus, hold-to-speed and drag-to-fling.
 
-```text
-app/
-  components/[name]/   Component documentation pages
-  api/                 Route handlers
-  r/[name]/            Registry JSON route
-  layout.tsx           Root layout, metadata, and theme bootstrap
-  page.tsx             Component showcase homepage
-components/
-  ui/                  Installable components
-  showcase/            Interactive previews used by pages
-  docs/                Documentation UI (previews, install tabs, props tables)
-  layout/              Site header, footer, wordmark, and theme toggle
-  providers/           Theme provider
-lib/                   Shared utilities and theme helpers
-public/r/              Generated registry JSON files
-scripts/               Registry generator
-registry.json          Generated shadcn registry manifest
-```
+### Swipe
 
-## Adding or Updating a Component
+- **Stack** — a stack of photo cards that opens into a viewer and dismisses cleanly.
+- **Carousel** — a turntable of portrait cards that drift, lean under the pointer and swipe round.
 
-1. Add or edit the component in `components/ui/`.
-2. Add its showcase preview in `components/showcase/` and its page in `app/components/[name]/`.
-3. Register the component in `scripts/build-registry.js` so it is included in the generated registry.
-4. Run `pnpm build:registry` (or `pnpm build`) to refresh the registry output.
-5. Verify with:
+### Hover
 
-```bash
-pnpm lint
-pnpm typecheck
-pnpm build
-```
+- **Image Accordion** — hover a photo and it opens while its neighbours give way.
+- **Heatmap** — dots that melt into a heat map under your cursor.
+- **Heat Word** — a grey word that turns into a heat map of its own shape under the cursor.
+- **Palette** — a harmonised color palette with a shuffle.
+- **Fluid Search** — a search pill that fluidly separates into an input and close circle.
+- **Seek** — a search icon that springs into a search field as one object.
+
+### Slide
+
+- **Wake Slider** — a range of thin bars that spring up in a wake behind the hand.
+- **Time Scrubber** — a ruler picker that flings and coasts to the nearest step.
+- **Select Bar** — a segmented bar for pills, icons or swatches with a sliding selection.
+
+### Type
+
+- **Label Input** — a field whose label lifts into the top edge on focus.
+- **Label Textarea** — a multiline field with the same floating label behavior.
+
+### Select
+
+- **Aspect Ratio** — a crop switcher that keeps the same area across 4:3, 1:1 and 3:4.
+- **Create Menu** — a pill that spreads into the create menu it was all along.
+
+Browse every component and its props at `/` or under `/components/[name]`.
+
+## See them all
+
+Browse every component and its props in the live showcase:
+
+[chromaline.vercel.app](https://chromaline.vercel.app/)
 
 ## Author
 
