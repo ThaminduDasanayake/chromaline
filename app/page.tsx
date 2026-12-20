@@ -11,6 +11,7 @@ import {
     FluidSearchCardPreview,
     FolderCardPreview,
     FolderTrayPreview,
+    HeatWordCardPreview,
     HeatmapCardPreview,
     ImageAccordionCardPreview,
     LabelInputCardPreview,
@@ -185,6 +186,12 @@ export default function ChromalineHomePage() {
             href: "/components/create-menu",
             height: 350,
             preview: <CreateMenuCardPreview/>,
+        },
+        {
+            title: "Heat Word",
+            href: "/components/heat-word",
+            height: 420,
+            preview: <HeatWordCardPreview/>,
         },
 
     ];

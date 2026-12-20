@@ -6,7 +6,7 @@
 
 <p align="center">
   Tactile line-art components and isometric vector figures for React.<br />
-  <strong>22 components</strong> · React 19 · Tailwind CSS v4 · shadcn registry
+  <strong>23 components</strong> · React 19 · Tailwind CSS v4 · shadcn registry
 </p>
 
 <p align="center">
@@ -58,6 +58,7 @@ The full list is [`/r/index.json`](./public/r/index.json), and each component's 
 
 - **Image Accordion** — hover a photo and it opens while its neighbours give way.
 - **Heatmap** — dots that melt into a heat map under your cursor.
+- **Heat Word** — a grey word that turns into a heat map of its own shape under the cursor.
 - **Palette** — a harmonised color palette with a shuffle.
 - **Fluid Search** — a search pill that fluidly separates into an input and close circle.
 - **Seek** — a search icon that springs into a search field as one object.
