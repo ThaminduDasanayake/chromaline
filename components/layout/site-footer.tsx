@@ -43,7 +43,7 @@ export function SiteFooter({ className = "" }: { className?: string }) {
 
       <div className="w-full overflow-hidden px-2 pb-2 sm:px-4 sm:pb-3">
         <HeatWord
-          word="Chromaline"
+          word="CHROMALINE"
           shape="Word"
           fluid
           bare
