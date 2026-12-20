@@ -1,114 +1,80 @@
-# Chromaline
+<p align="center">
+  <img src="./assets/readme/brand.svg" alt="Chromaline" width="340" />
+</p>
 
-Chromaline is a collection of tactile, line-art React components and isometric vector figures with customizable colorways. Each component ships with an interactive documentation page and can be installed directly into another project through the shadcn registry.
+<p align="center">
+  Tactile line-art components and isometric vector figures for React.<br />
+  <strong>22 components</strong> · React 19 · Tailwind CSS v4 · shadcn registry
+</p>
+
+<p align="center">
+  <a href="#components">Components</a> ·
+  <a href="#install">Install</a> ·
+  <a href="#development">Development</a>
+</p>
+
+---
+
+![Chromaline component showcase](./assets/readme/hero.png)
+
+## Overview
+
+Chromaline is a collection of interactive React components with live documentation pages. Each component is drawn with vector line art, tuned with pointer and spring physics, themeable with CSS variables, and installable into another project through the shadcn registry.
+
+- **Line art in code** — shapes are drawn with SVG and vector geometry, not flat image assets.
+- **Tactile interactions** — springs, inertia, and pointer response are built into every component.
+- **Themeable** — light and dark modes are driven by CSS variables.
+- **Registry ready** — components ship with their source, dependencies, and styles for shadcn.
 
 ## Components
 
-The library includes:
+| Group              | Components                                                                                |
+| ------------------ | ----------------------------------------------------------------------------------------- |
+| **Layout & media** | Folder Tray · Folder · Aspect Ratio · Stack · Image Accordion · Carousel                  |
+| **Controls**       | Button · Select Bar · Toggle · Like · Save · Seek · Time Scrubber · Wake Slider · Counter |
+| **Input & tools**  | Palette · Heatmap · Fluid Search · Label Input · Label Textarea · Create Menu · Checklist |
 
-- **Folder Tray** — interactive 3D isometric folder tray with spring physics, active-folder captions, link support, and a detail dialog
-- **Folder** — standalone 2D vector folder card with customizable tabs, colors, labels, and optional link/button behavior
-- **Button** — tactile 3D push button with spring press kinematics and multiple variants
-- **Select Bar**, **Toggle**, **Like**, **Checklist**, **Save**, **Stack**
-- **Seek**, **Time Scrubber**, **Wake Slider**, **Counter**
-- **Palette**, **Heatmap**, **Fluid Search**, **Label Input**, **Label Textarea**, **Create Menu**, **Aspect Ratio**, **Image Accordion**, **Carousel**, **Copy Button**
+Browse live previews and props at `/` or under `/components/[name]`.
 
-Browse all components and their props at `/` or on the individual `/components/[name]` pages.
+## Install
 
-## Tech Stack
+Components are distributed through the shadcn registry. One command adds a component with its source, dependencies, and Chromaline CSS variables:
 
-- [Next.js 16](https://nextjs.org) App Router with React 19
-- [Tailwind CSS v4](https://tailwindcss.com)
-- [Framer Motion](https://motion.dev)
-- [Hairline](https://github.com/lucasmarkes/hairline) for the folder tray riffle physics
-- [shadcn registry](https://ui.shadcn.com/docs/registry) format for component distribution
-- TypeScript, ESLint, and Prettier
+```bash
+pnpm dlx shadcn@latest add http://localhost:3000/r/folder-tray.json
+```
 
-## Getting Started
+Replace the host with your deployed domain. The full index is at [`/r/index.json`](./public/r/index.json), and individual items live at `/r/[name].json`.
+
+## Quick start
 
 ```bash
 pnpm install
 pnpm dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) to view the component showcase.
+Open [http://localhost:3000](http://localhost:3000) to view the showcase.
 
-The dev script runs `next dev --webpack`. The production build uses the same webpack pipeline.
+## Tech stack
 
-## Scripts
+- [Next.js 16](https://nextjs.org) App Router and React 19
+- [Tailwind CSS v4](https://tailwindcss.com) with CSS variables for light and dark themes
+- [Framer Motion](https://motion.dev) for component motion
+- [Hairline](https://github.com/lucasmarkes/hairline) for the Folder Tray riffle physics
+- TypeScript, ESLint, and Prettier
 
-| Command               | Description                                                             |
-| --------------------- | ----------------------------------------------------------------------- |
-| `pnpm dev`            | Start the development server                                            |
-| `pnpm build`          | Rebuild the component registry, then create a production build          |
-| `pnpm build:registry` | Regenerate `public/r/*.json` and `registry.json` from `components/ui/*` |
-| `pnpm start`          | Start the production server                                             |
-| `pnpm lint`           | Run ESLint                                                              |
-| `pnpm lint:fix`       | Run ESLint and fix issues                                               |
-| `pnpm typecheck`      | Run the TypeScript compiler in `--noEmit` mode                          |
-| `pnpm format`         | Format the repository with Prettier                                     |
-| `pnpm format:check`   | Check formatting without writing changes                                |
+## Development
 
-`pnpm build` runs `node scripts/build-registry.js` before `next build`. That script reads the component source files and rewrites the generated registry output, so expect `public/r/*.json` and `registry.json` to change when component source changes.
+| Command               | Description                                          |
+| --------------------- | ---------------------------------------------------- |
+| `pnpm dev`            | Start the development server                         |
+| `pnpm build`          | Rebuild the registry, then create a production build |
+| `pnpm build:registry` | Regenerate `public/r/*.json` and `registry.json`     |
+| `pnpm lint`           | Run ESLint                                           |
+| `pnpm typecheck`      | Run the TypeScript compiler                          |
+| `pnpm format`         | Format the repository with Prettier                  |
 
-## Registry
-
-Generated registry items are stored in `public/r/` and served at:
-
-- `/r/index.json` — registry index
-- `/r/[name].json` — individual registry item (for example `/r/folder-tray.json`)
-
-Install a component into another project with the shadcn CLI:
-
-```bash
-pnpm dlx shadcn@latest add http://localhost:3000/r/folder-tray.json
-```
-
-Replace the host with your deployed domain when installing from production. Registry items include their component source, dependencies, and Chromaline CSS variables for shadcn auto-injection.
-
-## Theming
-
-The site supports light and dark mode through `components/providers/theme-provider.tsx`.
-
-- Unset preference follows the operating system color scheme.
-- User selections are saved to `localStorage` and synchronized to a cookie.
-- The root layout reads the cookie server-side and sets the theme class before paint, avoiding a light-mode flash on reload.
-- Components can also be scoped to a local theme with `data-theme="light"` or `data-theme="dark"`.
-
-## Project Structure
-
-```text
-app/
-  components/[name]/   Component documentation pages
-  api/                 Route handlers
-  r/[name]/            Registry JSON route
-  layout.tsx           Root layout, metadata, and theme bootstrap
-  page.tsx             Component showcase homepage
-components/
-  ui/                  Installable components
-  showcase/            Interactive previews used by pages
-  docs/                Documentation UI (previews, install tabs, props tables)
-  layout/              Site header, footer, wordmark, and theme toggle
-  providers/           Theme provider
-lib/                   Shared utilities and theme helpers
-public/r/              Generated registry JSON files
-scripts/               Registry generator
-registry.json          Generated shadcn registry manifest
-```
-
-## Adding or Updating a Component
-
-1. Add or edit the component in `components/ui/`.
-2. Add its showcase preview in `components/showcase/` and its page in `app/components/[name]/`.
-3. Register the component in `scripts/build-registry.js` so it is included in the generated registry.
-4. Run `pnpm build:registry` (or `pnpm build`) to refresh the registry output.
-5. Verify with:
-
-```bash
-pnpm lint
-pnpm typecheck
-pnpm build
-```
+Registry output is generated from `components/ui/*` and served from `/r/index.json` and `/r/[name].json`. Theming lives in `components/providers/theme-provider.tsx`.
 
 ## Author
 
