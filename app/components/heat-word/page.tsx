@@ -111,6 +111,48 @@ const PROPS_DATA: PropItem[] = [
     default: '"Dots"',
     desc: "Starting shape: 'Dots', 'Asterisk', or 'Word'. A press steps to the next shape.",
   },
+  {
+    name: "word",
+    type: "string",
+    default: '"BEND"',
+    desc: "The word drawn in Word mode.",
+  },
+  {
+    name: "width",
+    type: "number",
+    default: "300",
+    desc: "Internal drawing width in CSS pixels.",
+  },
+  {
+    name: "height",
+    type: "number",
+    default: "170",
+    desc: "Internal drawing height in CSS pixels.",
+  },
+  {
+    name: "fluid",
+    type: "boolean",
+    default: "false",
+    desc: "Fill the container width and keep the width/height aspect ratio.",
+  },
+  {
+    name: "bare",
+    type: "boolean",
+    default: "false",
+    desc: "Render on a transparent background without the card surface.",
+  },
+  {
+    name: "className",
+    type: "string",
+    default: '""',
+    desc: "Additional classes for the wrapper.",
+  },
+  {
+    name: "style",
+    type: "CSSProperties",
+    default: "—",
+    desc: "Inline styles for the wrapper.",
+  },
 ];
 
 const PALETTE_NAMES = Object.keys(PALETTES);

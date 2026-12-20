@@ -28,7 +28,7 @@ import React, { useEffect, useRef, useState } from "react";
 const W = 300;
 const H = 170;
 /* one word, always: its curves and its straight stems both melt well */
-const word = "BEND";
+const DEFAULT_WORD = "BEND";
 
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 
@@ -224,6 +224,18 @@ export interface HeatWordProps {
   colors?: string;
   /** The shape it starts on; a press steps to the next */
   shape?: string;
+  /** The word drawn in Word mode. Default: "BEND" */
+  word?: string;
+  /** Internal drawing width in CSS pixels. Default: 300 */
+  width?: number;
+  /** Internal drawing height in CSS pixels. Default: 170 */
+  height?: number;
+  /** Fill the container width and keep the width/height aspect ratio */
+  fluid?: boolean;
+  /** Render on a transparent background without the card surface */
+  bare?: boolean;
+  className?: string;
+  style?: React.CSSProperties;
 }
 
 export function HeatWord({
@@ -237,6 +249,17 @@ export function HeatWord({
   colors = "Neon",
   /* the shape it starts on; a press steps to the next */
   shape: start = "Dots",
+  /* the word drawn in Word mode */
+  word = DEFAULT_WORD,
+  /* internal drawing size; CSS scales the canvas when fluid */
+  width = W,
+  height = H,
+  /* fill the container width and keep the aspect ratio */
+  fluid = false,
+  /* transparent background, for embedding on a surface */
+  bare = false,
+  className = "",
+  style,
 }: HeatWordProps = {}) {
   const [seed, setSeed] = useState(() => Math.floor(Math.random() * 1000));
   const [shape, setShape] = useState(start);
@@ -262,8 +285,8 @@ export function HeatWord({
     /* the dots were last drawn swollen, and owe one redraw at rest */
     swollen: false,
   });
-  const knobs = useRef({ heat, soft, area, colors });
-  knobs.current = { heat, soft, area, colors };
+  const knobs = useRef({ heat, soft, area, colors, word, width, height });
+  knobs.current = { heat, soft, area, colors, word, width, height };
   /* Area as a multiplier on every radius the hand has: half at 0,
      as it was at 50, half again at 100 */
   const spread = () => 0.5 + clamp(knobs.current.area, 0, 100) / 100;
@@ -272,10 +295,13 @@ export function HeatWord({
      word or the softness changes */
   const build = () => {
     const s = st.current;
-    const r = Math.min(2, window.devicePixelRatio || 1);
+    const bw = Math.max(1, knobs.current.width);
+    const bh = Math.max(1, knobs.current.height);
+    /* cap the bitmap width so large fluid words stay responsive */
+    const r = Math.min(2, window.devicePixelRatio || 1, 1600 / bw);
     s.ratio = r;
-    const w = Math.round(W * r),
-      h = Math.round(H * r);
+    const w = Math.round(bw * r),
+      h = Math.round(bh * r);
     const base = s.base ?? document.createElement("canvas");
     base.width = w;
     base.height = h;
@@ -295,7 +321,6 @@ export function HeatWord({
   const field = () => {
     const s = st.current;
     const base = s.base!;
-    const r = s.ratio;
     const w = base.width,
       h = base.height;
     const g = base.getContext("2d")!;
@@ -303,35 +328,43 @@ export function HeatWord({
     g.shadowColor = "transparent";
     g.fillStyle = "#000";
     g.fillRect(0, 0, w, h);
-    const blur = (6 + (clamp(knobs.current.soft, 0, 100) / 100) * 16) * r;
     const off = w * 3;
     g.shadowColor = "#fff";
-    g.shadowBlur = blur;
     g.shadowOffsetX = off;
     g.fillStyle = "#fff";
     g.strokeStyle = "#fff";
     if (shape !== "Word") {
       /* drawn off the canvas so only the blurred shadow lands */
+      const scale = Math.min(w / W, h / H);
+      g.shadowBlur = (6 + (clamp(knobs.current.soft, 0, 100) / 100) * 16) * scale;
       g.save();
       g.translate(-off, 0);
       const hand = { x: s.px * w, y: s.py * h, on: s.power, area: spread() };
-      drawShape(g, shape, w, h, r, seed, hand);
-      drawShape(g, shape, w, h, r, seed, hand);
+      drawShape(g, shape, w, h, scale, seed, hand);
+      drawShape(g, shape, w, h, scale, seed, hand);
       g.restore();
       return;
     }
-    /* as large as fits */
-    let size = 150 * r;
+    /* as large as fits both ways, so the word spans the canvas */
     const f = `"${FACE.family}", system-ui, sans-serif`;
-    g.font = `${FACE.weight} ${size}px ${f}`;
-    const fit = (w * 0.88) / g.measureText(word).width;
-    size = Math.min(size, size * fit);
+    const ref = 100;
+    g.font = `${FACE.weight} ${ref}px ${f}`;
+    const metrics = g.measureText(knobs.current.word);
+    const mw = metrics.width || 1;
+    const mh = Math.max(
+      1,
+      (metrics.actualBoundingBoxAscent || ref * 0.72) +
+        (metrics.actualBoundingBoxDescent || ref * 0.2)
+    );
+    const size = Math.min(((w * 0.88) / mw) * ref, ((h * 0.78) / mh) * ref);
+    /* keep the blur proportional to the fitted letter size */
+    g.shadowBlur = (6 + (clamp(knobs.current.soft, 0, 100) / 100) * 16) * (size / 104);
     g.font = `${FACE.weight} ${size}px ${f}`;
     g.textAlign = "center";
     g.textBaseline = "middle";
     /* twice over, so the thick of a stroke saturates */
-    g.fillText(word, w / 2 - off, h / 2 + size * 0.04);
-    g.fillText(word, w / 2 - off, h / 2 + size * 0.04);
+    g.fillText(knobs.current.word, w / 2 - off, h / 2 + size * 0.04);
+    g.fillText(knobs.current.word, w / 2 - off, h / 2 + size * 0.04);
   };
 
   /* one frame: base, plus heat at the cursor, through the palette */
@@ -355,10 +388,11 @@ export function HeatWord({
     g.globalAlpha = s.grow;
     g.drawImage(s.base, 0, 0);
     g.globalAlpha = 1;
+    const widthScale = w / W;
+    const cx = s.px * w,
+      cy = s.py * h;
     if (s.power > 0.002) {
-      const cx = s.px * w,
-        cy = s.py * h;
-      const rad = (60 + (knobs.current.heat / 100) * 50) * s.ratio * spread();
+      const rad = (60 + (knobs.current.heat / 100) * 50) * widthScale * spread();
       const amt = s.power * (0.35 + (knobs.current.heat / 100) * 0.55);
       /* the cursor COOLS the field: a multiply that dims it toward
          the middle of the pointer, so the navy cores open up into
@@ -380,9 +414,7 @@ export function HeatWord({
     /* the reveal: how much heat map each pixel shows, a soft disc
        around the cursor scaled by how present the hand is. Outside
        it the word is grey. */
-    const cx = s.px * w,
-      cy = s.py * h;
-    const R = (95 + (knobs.current.heat / 100) * 55) * s.ratio * spread();
+    const R = (95 + (knobs.current.heat / 100) * 55) * widthScale * spread();
     const R2 = R * R;
     const on = s.power;
     for (let y = 0, i = 0; y < h; y++) {
@@ -460,7 +492,7 @@ export function HeatWord({
       s.raf = 0;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [shape, seed]);
+  }, [shape, seed, word, width, height]);
 
   /* softness redraws the field without replaying the melt-in */
   useEffect(() => {
@@ -485,10 +517,23 @@ export function HeatWord({
     setShape(SHAPES[(i + 1) % SHAPES.length]);
   };
 
+  const rootClassName = [
+    "relative cursor-pointer touch-none overflow-hidden select-none [-webkit-tap-highlight-color:transparent] focus-visible:ring-2 focus-visible:ring-[#17181a]/30 focus-visible:outline-none dark:focus-visible:ring-white/40",
+    fluid ? "block w-full" : "inline-block",
+    bare ? "" : "rounded-[20px] bg-[var(--chroma-surface)]",
+    className,
+  ]
+    .filter(Boolean)
+    .join(" ");
+
   return (
     <div
-      className="relative inline-block cursor-pointer touch-none overflow-hidden rounded-[20px] bg-[var(--chroma-surface)] select-none [-webkit-tap-highlight-color:transparent] focus-visible:ring-2 focus-visible:ring-[#17181a]/30 focus-visible:outline-none dark:focus-visible:ring-white/40"
-      style={{ width: W, height: H }}
+      className={rootClassName}
+      style={
+        fluid
+          ? { width: "100%", aspectRatio: `${width} / ${height}`, ...style }
+          : { width, height, ...style }
+      }
       onPointerEnter={(e) => {
         aim(e);
         const s = st.current;
@@ -524,7 +569,7 @@ export function HeatWord({
       <canvas
         ref={shown}
         className="block h-full w-full"
-        style={{ width: W, height: H }}
+        style={fluid ? undefined : { width, height }}
         aria-hidden="true"
       />
     </div>
