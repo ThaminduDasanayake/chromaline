@@ -9,6 +9,10 @@ type RegistryItem = {
 };
 
 const items = registry.items as RegistryItem[];
+const BASE_URL = (process.env.NEXT_PUBLIC_APP_URL ?? "https://chromaline.vercel.app").replace(
+  /\/+$/,
+  ""
+);
 
 function findLatest(entries: RegistryItem[]): RegistryItem | null {
   if (entries.length === 0) return null;
@@ -36,7 +40,8 @@ export async function GET() {
         title: latestItem.title ?? "",
         slug: latestItem.name ?? "",
         description: latestItem.description ?? "",
-        url: `https://chromaline.vercel.app/components/${latestItem.name ?? ""}`,
+        url: `${BASE_URL}/components/${latestItem.name ?? ""}`,
+        embedUrl: `${BASE_URL}/embed/${latestItem.name ?? ""}`,
         date: latestItem.addedAt ?? null,
       }
     : null;
