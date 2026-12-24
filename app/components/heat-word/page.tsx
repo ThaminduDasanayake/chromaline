@@ -114,7 +114,7 @@ const PROPS_DATA: PropItem[] = [
   {
     name: "word",
     type: "string",
-    default: '"BEND"',
+    default: '"CHROMA"',
     desc: "The word drawn in Word mode.",
   },
   {

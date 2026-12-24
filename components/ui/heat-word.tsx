@@ -28,7 +28,7 @@ import React, { useEffect, useRef, useState } from "react";
 const W = 300;
 const H = 170;
 /* one word, always: its curves and its straight stems both melt well */
-const DEFAULT_WORD = "BEND";
+const DEFAULT_WORD = "CHROMA";
 
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 
@@ -224,7 +224,7 @@ export interface HeatWordProps {
   colors?: string;
   /** The shape it starts on; a press steps to the next */
   shape?: string;
-  /** The word drawn in Word mode. Default: "BEND" */
+  /** The word drawn in Word mode. Default: "CHROMA" */
   word?: string;
   /** Internal drawing width in CSS pixels. Default: 300 */
   width?: number;

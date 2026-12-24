@@ -132,7 +132,8 @@
           "chroma-btn-accent-base": "#9a3412",
           "chroma-btn-accent-shadow": "#7c2d12"
         }
-      }
+      },
+      "addedAt": "2026-10-15T18:25:02.000Z"
     },
     {
       "name": "folder",
@@ -255,7 +256,8 @@
           "chroma-btn-accent-base": "#9a3412",
           "chroma-btn-accent-shadow": "#7c2d12"
         }
-      }
+      },
+      "addedAt": "2026-10-15T18:25:02.000Z"
     },
     {
       "name": "button",
@@ -378,7 +380,8 @@
           "chroma-btn-accent-base": "#9a3412",
           "chroma-btn-accent-shadow": "#7c2d12"
         }
-      }
+      },
+      "addedAt": "2026-10-15T22:00:50.000Z"
     },
     {
       "name": "select-bar",
@@ -501,7 +504,8 @@
           "chroma-btn-accent-base": "#9a3412",
           "chroma-btn-accent-shadow": "#7c2d12"
         }
-      }
+      },
+      "addedAt": "2026-10-15T22:32:39.000Z"
     },
     {
       "name": "seek",
@@ -624,7 +628,8 @@
           "chroma-btn-accent-base": "#9a3412",
           "chroma-btn-accent-shadow": "#7c2d12"
         }
-      }
+      },
+      "addedAt": "2026-10-17T21:50:17.000Z"
     },
     {
       "name": "heatmap",
@@ -747,7 +752,8 @@
           "chroma-btn-accent-base": "#9a3412",
           "chroma-btn-accent-shadow": "#7c2d12"
         }
-      }
+      },
+      "addedAt": "2026-10-20T13:41:57.000Z"
     },
     {
       "name": "toggle",
@@ -873,7 +879,8 @@
           "chroma-btn-accent-base": "#9a3412",
           "chroma-btn-accent-shadow": "#7c2d12"
         }
-      }
+      },
+      "addedAt": "2026-10-21T17:57:44.000Z"
     },
     {
       "name": "label-input",
@@ -1001,6 +1008,7 @@
           "chroma-btn-accent-shadow": "#7c2d12"
         }
       },
+      "addedAt": "2026-10-23T17:56:08.000Z",
       "css": {
         "@keyframes lbi-hop": {
           "0%": {
@@ -1155,6 +1163,7 @@
           "chroma-btn-accent-shadow": "#7c2d12"
         }
       },
+      "addedAt": "2026-11-03T18:39:15.000Z",
       "css": {
         "@keyframes lta-hop": {
           "0%": {
@@ -1302,7 +1311,8 @@
           "chroma-btn-accent-base": "#9a3412",
           "chroma-btn-accent-shadow": "#7c2d12"
         }
-      }
+      },
+      "addedAt": "2026-10-23T18:23:19.000Z"
     },
     {
       "name": "aspect-ratio",
@@ -1429,7 +1439,8 @@
           "chroma-btn-accent-base": "#9a3412",
           "chroma-btn-accent-shadow": "#7c2d12"
         }
-      }
+      },
+      "addedAt": "2026-10-24T18:10:07.000Z"
     },
     {
       "name": "counter",
@@ -1557,7 +1568,8 @@
           "chroma-btn-accent-base": "#9a3412",
           "chroma-btn-accent-shadow": "#7c2d12"
         }
-      }
+      },
+      "addedAt": "2026-10-24T18:27:59.000Z"
     },
     {
       "name": "wake-slider",
@@ -1684,7 +1696,8 @@
           "chroma-btn-accent-base": "#9a3412",
           "chroma-btn-accent-shadow": "#7c2d12"
         }
-      }
+      },
+      "addedAt": "2026-10-25T17:30:56.000Z"
     },
     {
       "name": "palette",
@@ -1812,7 +1825,8 @@
           "chroma-btn-accent-base": "#9a3412",
           "chroma-btn-accent-shadow": "#7c2d12"
         }
-      }
+      },
+      "addedAt": "2026-10-25T18:10:36.000Z"
     },
     {
       "name": "time-scrubber",
@@ -1939,7 +1953,8 @@
           "chroma-btn-accent-base": "#9a3412",
           "chroma-btn-accent-shadow": "#7c2d12"
         }
-      }
+      },
+      "addedAt": "2026-10-25T18:29:25.000Z"
     },
     {
       "name": "checklist",
@@ -2067,7 +2082,8 @@
           "chroma-btn-accent-base": "#9a3412",
           "chroma-btn-accent-shadow": "#7c2d12"
         }
-      }
+      },
+      "addedAt": "2026-10-26T18:21:54.000Z"
     },
     {
       "name": "create-menu",
@@ -2194,7 +2210,8 @@
           "chroma-btn-accent-base": "#9a3412",
           "chroma-btn-accent-shadow": "#7c2d12"
         }
-      }
+      },
+      "addedAt": "2026-10-27T17:51:10.000Z"
     },
     {
       "name": "fluid-search",
@@ -2318,7 +2335,8 @@
           "chroma-btn-accent-base": "#9a3412",
           "chroma-btn-accent-shadow": "#7c2d12"
         }
-      }
+      },
+      "addedAt": "2026-11-05T16:39:20.000Z"
     },
     {
       "name": "stack",
@@ -2445,7 +2463,8 @@
           "chroma-btn-accent-base": "#9a3412",
           "chroma-btn-accent-shadow": "#7c2d12"
         }
-      }
+      },
+      "addedAt": "2026-11-06T18:27:55.000Z"
     },
     {
       "name": "like",
@@ -2572,7 +2591,8 @@
           "chroma-btn-accent-base": "#9a3412",
           "chroma-btn-accent-shadow": "#7c2d12"
         }
-      }
+      },
+      "addedAt": "2026-11-15T17:09:45.000Z"
     },
     {
       "name": "image-accordion",
@@ -2699,7 +2719,8 @@
           "chroma-btn-accent-base": "#9a3412",
           "chroma-btn-accent-shadow": "#7c2d12"
         }
-      }
+      },
+      "addedAt": "2026-12-19T17:58:07.000Z"
     },
     {
       "name": "carousel",
@@ -2827,6 +2848,7 @@
           "chroma-btn-accent-shadow": "#7c2d12"
         }
       },
+      "addedAt": "2026-12-19T18:27:54.000Z",
       "css": {
         "@keyframes car-drift": {
           "0%, 100%": {
@@ -2960,7 +2982,8 @@
           "chroma-btn-accent-base": "#9a3412",
           "chroma-btn-accent-shadow": "#7c2d12"
         }
-      }
+      },
+      "addedAt": "2026-12-20T18:20:52.000Z"
     }
   ]
 }

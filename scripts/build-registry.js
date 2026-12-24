@@ -2,6 +2,41 @@
 const fs = require("fs");
 const path = require("path");
 
+const BUILD_DATE = new Date().toISOString();
+
+// First commit date (UTC ISO) for each component, from git history.
+// Add an entry when a component is created; anything missing falls back
+// to the build date so future additions are dated automatically.
+const COMPONENT_ADDED_AT = {
+  "folder-tray": "2026-10-15T18:25:02.000Z",
+  folder: "2026-10-15T18:25:02.000Z",
+  button: "2026-10-15T22:00:50.000Z",
+  "select-bar": "2026-10-15T22:32:39.000Z",
+  seek: "2026-10-17T21:50:17.000Z",
+  heatmap: "2026-10-20T13:41:57.000Z",
+  toggle: "2026-10-21T17:57:44.000Z",
+  "label-input": "2026-10-23T17:56:08.000Z",
+  "label-textarea": "2026-11-03T18:39:15.000Z",
+  "copy-button": "2026-10-23T18:23:19.000Z",
+  "aspect-ratio": "2026-10-24T18:10:07.000Z",
+  counter: "2026-10-24T18:27:59.000Z",
+  "wake-slider": "2026-10-25T17:30:56.000Z",
+  palette: "2026-10-25T18:10:36.000Z",
+  "time-scrubber": "2026-10-25T18:29:25.000Z",
+  checklist: "2026-10-26T18:21:54.000Z",
+  "create-menu": "2026-10-27T17:51:10.000Z",
+  "fluid-search": "2026-11-05T16:39:20.000Z",
+  stack: "2026-11-06T18:27:55.000Z",
+  like: "2026-11-15T17:09:45.000Z",
+  "image-accordion": "2026-12-19T17:58:07.000Z",
+  carousel: "2026-12-19T18:27:54.000Z",
+  "heat-word": "2026-12-20T18:20:52.000Z",
+};
+
+function addedAtFor(name) {
+  return COMPONENT_ADDED_AT[name] ?? BUILD_DATE;
+}
+
 function buildRegistry() {
   const trayPath = path.join(__dirname, "../components/ui/folder-tray.tsx");
   const folderPath = path.join(__dirname, "../components/ui/folder.tsx");
@@ -751,6 +786,7 @@ function buildRegistry() {
 
   for (const item of allRegistryItems) {
     item.cssVars = chromaCssVars;
+    item.addedAt = addedAtFor(item.name);
   }
 
   // Clean simple names
@@ -1192,6 +1228,7 @@ function buildRegistry() {
 
   for (const item of rootRegistry.items) {
     item.cssVars = chromaCssVars;
+    item.addedAt = addedAtFor(item.name);
     if (item.name === "label-input") {
       item.css = labelInputRegistryItem.css;
     }

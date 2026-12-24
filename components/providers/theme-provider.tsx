@@ -5,6 +5,7 @@ import React, {
   useCallback,
   useContext,
   useEffect,
+  useMemo,
   useState,
   useSyncExternalStore,
 } from "react";
@@ -106,6 +107,46 @@ export function ThemeProvider({
       {children}
     </ThemeContext.Provider>
   );
+}
+
+export function ForcedThemeProvider({
+  theme,
+  children,
+}: {
+  theme: Theme;
+  children: React.ReactNode;
+}) {
+  const value = useMemo(
+    () => ({
+      theme,
+      setTheme: () => {},
+      toggleTheme: () => {},
+      isDark: theme === "dark",
+    }),
+    [theme]
+  );
+
+  useEffect(() => {
+    const root = document.documentElement;
+    const apply = () => {
+      const dark = theme === "dark";
+      if (root.classList.contains("dark") !== dark) root.classList.toggle("dark", dark);
+      if (root.classList.contains("light") !== !dark) root.classList.toggle("light", !dark);
+      if (root.dataset.theme !== theme) root.dataset.theme = theme;
+      if (root.style.colorScheme !== theme) root.style.colorScheme = theme;
+    };
+
+    apply();
+    const observer = new MutationObserver(apply);
+    observer.observe(root, {
+      attributes: true,
+      attributeFilter: ["class", "data-theme", "style"],
+    });
+
+    return () => observer.disconnect();
+  }, [theme]);
+
+  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }
 
 export function useTheme() {
